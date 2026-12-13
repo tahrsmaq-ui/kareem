@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مركز كريم - KAREM CENTER</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0f3d7a;
+            --secondary: #f59e0b;
+            --accent: #dc2626;
+            --bg: #f4f6f9;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            padding-bottom: 80px;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--primary), #071e3d);
+            color: white;
+            padding: 18px 15px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .brand-info h1 {
+            font-size: 1.4rem;
+            font-weight: 900;
+            color: #fff;
+        }
+
+        .brand-info span {
+            font-size: 0.8rem;
+            color: var(--secondary);
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .cart-btn {
+            background: var(--secondary);
+            color: #000;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.9rem;
+        }
+
+        .badge {
+            background: var(--accent);
+            color: white;
+            border-radius: 50%;
+            padding: 2px 7px;
+            font-size: 0.75rem;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 15px;
+        }
+
+        /* Hero Banner */
+        .hero-card {
+            background: linear-gradient(135deg, #ffffff, #eef2ff);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 18px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+
+        .hero-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .tag {
+            background: var(--primary);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+        .tag.bein {
+            background: #5b21b6;
+        }
+
+        /* Search & Filters */
+        .search-box {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            margin-bottom: 14px;
+            font-size: 0.95rem;
+            background: white;
+        }
+
+        .categories {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+
+        .cat-btn {
+            background: white;
+            border: 1px solid var(--border);
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            white-space: nowrap;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: 0.2s;
+        }
+
+        .cat-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* Products Grid */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .product-card {
+            background: var(--card-bg);
+            border-radius: 14px;
+            padding: 15px;
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+        }
+
+        .product-cat {
+            font-size: 0.75rem;
+            color: var(--primary);
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .product-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .product-desc {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+        }
+
+        .product-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: auto;
+            padding-top: 10px;
+            border-top: 1px solid var(--border);
+        }
+
+        .price {
+            font-size: 1.1rem;
+            font-weight: 900;
+            color: #059669;
+        }
+
+        .add-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 7px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .add-btn:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        /* Modals */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 200;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+
+        .modal.open {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            width: 100%;
+            max-width: 500px;
+            border-radius: 16px;
+            padding: 20px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.4rem;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+
+        /* Forms & Panels */
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .btn-full {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 0.95rem;
+            margin-top: 8px;
+        }
+
+        .btn-whatsapp {
+            background: #16a34a;
+            color: white;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--accent);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-size: 0.75rem;
+        }
+
+        /* Admin & Dev Sections */
+        .panel-view {
+            display: none;
+        }
+
+        .panel-view.active {
+            display: block;
+        }
+
+        .admin-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            background: #f8fafc;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 20px 15px;
+            background: #0f172a;
+            color: #cbd5e1;
+            margin-top: 40px;
+            font-size: 0.85rem;
+        }
+
+        .dev-credit {
+            margin-top: 8px;
+            color: var(--secondary);
+            font-weight: 700;
+        }
+
+        .portal-trigger {
+            margin-top: 12px;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 6px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        /* Suspended Screen */
+        #suspendedScreen {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: #0f172a;
+            color: white;
+            z-index: 999;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- شاشة إيقاف الاشتراك (تتحكم بها من لوحة المطور) -->
+    <div id="suspendedScreen">
+        <h2 style="color: #f59e0b; margin-bottom: 10px;">تم إيقاف الخدمة مؤقتاً</h2>
+        <p style="max-width: 400px; margin-bottom: 20px; color: #cbd5e1;">يرجى التواصل مع المطور لتجديد الاشتراك وتفعيل النظام.</p>
+        <button class="portal-trigger" onclick="openAuthModal()">دخول المطور لتفعيل النظام</button>
+    </div>
+
+    <!-- الهيدر -->
+    <header>
+        <div class="header-top">
+            <div class="brand-info" onclick="switchView('store')" style="cursor:pointer;">
+                <h1 id="uiStoreName">مركز كريم للدشات والإلكترونيات</h1>
+                <span id="uiStoreSub">KAREM CENTER - بإدارة كريم سماق أبو الحسن</span>
+            </div>
+            <div style="display:flex; gap:8px;">
+                <button id="backToStoreBtn" class="cart-btn" style="display:none; background:#fff;" onclick="switchView('store')">المتجر</button>
+                <button class="cart-btn" onclick="openCartModal()">
+                    🛒 السلة <span class="badge" id="cartCount">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 1. واجهة المتجر (للزبائن) -->
+    <main id="storeView" class="container panel-view active">
+        <div class="hero-card">
+            <h2 style="font-size: 1.15rem; color: var(--primary);">أهلاً بكم في <span id="heroName">مركز كريم</span></h2>
+            <p style="font-size: 0.88rem; color: var(--text-muted); margin-top: 4px;">
+                📍 <span id="uiBranches">فرع 1: سراقب - السوق الرئيسي | فرع 2: إدلب - دوار المتنبي</span>
+            </p>
+            <div class="hero-badges">
+                <span class="tag bein">وكيل معتمد قنوات beIN SPORTS</span>
+                <span class="tag">LG</span>
+                <span class="tag">SAMSUNG</span>
+                <span class="tag">PRADO</span>
+                <span class="tag">OLG</span>
+            </div>
+        </div>
+
+        <input type="text" id="searchInput" class="search-box" placeholder="ابحث عن شاشة، مكيف، رسيفر، اشتراك IPTV..." onkeyup="renderProducts()">
+
+        <div class="categories" id="categoryBar">
+            <button class="cat-btn active" onclick="filterCat('الكل', this)">الكل</button>
+            <button class="cat-btn" onclick="filterCat('شاشات', this)">شاشات</button>
+            <button class="cat-btn" onclick="filterCat('مكيفات', this)">مكيفات</button>
+            <button class="cat-btn" onclick="filterCat('دشات ورسيفرات', this)">دشات ورسيفرات</button>
+            <button class="cat-btn" onclick="filterCat('أجهزة تحكم', this)">أجهزة تحكم</button>
+            <button class="cat-btn" onclick="filterCat('اشتراكات IPTV و beIN', this)">اشتراكات IPTV و beIN</button>
+        </div>
+
+        <div class="products-grid" id="productsGrid"></div>
+    </main>
+
+    <!-- 2. واجهة إدارة المحل (Store Admin) -->
+    <section id="adminView" class="container panel-view">
+        <div class="hero-card">
+            <h2 style="color: var(--primary);">لوحة إدارة المحل (Store Admin)</h2>
+            <p style="font-size: 0.85rem; color: var(--text-muted);">إضافة وتعديل المنتجات والأسعار وحالة التوفر</p>
+        </div>
+
+        <div class="hero-card">
+            <h3 style="margin-bottom: 10px; font-size: 1rem;">➕ إضافة منتج أو اشتراك جديد</h3>
+            <div class="form-group">
+                <label>اسم المنتج</label>
+                <input type="text" id="newProdName" placeholder="مثال: شاشة سامسونج 50 بوصة 4K">
+            </div>
+            <div class="form-group">
+                <label>القسم</label>
+                <select id="newProdCat">
+                    <option value="شاشات">شاشات</option>
+                    <option value="مكيفات">مكيفات</option>
+                    <option value="دشات ورسيفرات">دشات ورسيفرات</option>
+                    <option value="أجهزة تحكم">أجهزة تحكم</option>
+                    <option value="اشتراكات IPTV و beIN">اشتراكات IPTV و beIN</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>السعر ($)</label>
+                <input type="number" id="newProdPrice" placeholder="350">
+            </div>
+            <div class="form-group">
+                <label>وصف مختصر</label>
+                <input type="text" id="newProdDesc" placeholder="كفالة حقيقية + دقة عالية">
+            </div>
+            <button class="btn-full btn-primary" onclick="addProduct()">حفظ ونشر المنتج</button>
+        </div>
+
+        <div class="hero-card">
+            <h3 style="margin-bottom: 10px; font-size: 1rem;">📦 إدارة المنتجات الحالية</h3>
+            <div id="adminProductsList"></div>
+        </div>
+    </section>
+
+    <!-- 3. واجهة المبرمج (Developer Super Admin) -->
+    <section id="devView" class="container panel-view">
+        <div class="hero-card" style="border-right: 4px solid var(--secondary);">
+            <h2 style="color: var(--primary);">🛠️ لوحة تحكم المطور (Super Admin)</h2>
+            <p style="font-size: 0.85rem; color: var(--text-muted);">تخصيص هوية العميل، الألوان، أرقام التواصل، وحالة الاشتراك</p>
+        </div>
+
+        <div class="hero-card">
+            <div class="form-group">
+                <label>اسم المتجر / المركز</label>
+                <input type="text" id="devStoreName">
+            </div>
+            <div class="form-group">
+                <label>العنوان الفرعي / الإدارة</label>
+                <input type="text" id="devStoreSub">
+            </div>
+            <div class="form-group">
+                <label>عناوين الفروع</label>
+                <input type="text" id="devBranches">
+            </div>
+            <div class="form-group">
+                <label>رقم واتساب فرع 1 (سراقب)</label>
+                <input type="text" id="devPhone1">
+            </div>
+            <div class="form-group">
+                <label>رقم واتساب فرع 2 (إدلب)</label>
+                <input type="text" id="devPhone2">
+            </div>
+            <div class="form-group">
+                <label>اللون الأساسي للتطبيق</label>
+                <input type="color" id="devPrimaryColor" style="height: 45px;">
+            </div>
+            <div class="form-group">
+                <label>حالة اشتراك التطبيق</label>
+                <select id="devAppStatus">
+                    <option value="active">مفعل (يعمل بشكل طبيعي)</option>
+                    <option value="suspended">موقوف (إظهار شاشة إيقاف الاشتراك)</option>
+                </select>
+            </div>
+            <button class="btn-full btn-primary" onclick="saveDevSettings()">حفظ إعدادات النظام</button>
+            <button class="btn-full" style="background:#e2e8f0; margin-top:8px;" onclick="resetDemoData()">إعادة ضبط البيانات الافتراضية</button>
+        </div>
+    </section>
+
+    <!-- نافذة السلة -->
+    <div id="cartModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>🛒 سلة المشتريات</h3>
+                <button class="close-btn" onclick="closeModal('cartModal')">&times;</button>
+            </div>
+            <div id="cartItems"></div>
+            <div style="margin-top: 15px; border-top: 1px solid var(--border); padding-top: 12px;">
+                <div style="display:flex; justify-content:space-between; font-weight:900; margin-bottom:12px;">
+                    <span>المجموع التقديري:</span>
+                    <span id="cartTotal" style="color:#059669;">$0</span>
+                </div>
+                <div class="form-group">
+                    <label>اختر الفرع الأقرب لإرسال الطلب:</label>
+                    <select id="selectedBranch">
+                        <option value="phone1">فرع 1: سراقب - السوق الرئيسي</option>
+                        <option value="phone2">فرع 2: إدلب - دوار المتنبي</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>اسم الزبون ورقم الهاتف:</label>
+                    <input type="text" id="customerInfo" placeholder="الاسم الكامل - رقم الموبايل">
+                </div>
+                <button class="btn-full btn-whatsapp" onclick="sendOrderWhatsApp()">إرسال الطلب عبر واتساب 💬</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة الدخول للإدارة والمطور -->
+    <div id="authModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>🔐 بوابة الإدارة والمطور</h3>
+                <button class="close-btn" onclick="closeModal('authModal')">&times;</button>
+            </div>
+            <div class="form-group">
+                <label>أدخل كلمة المرور:</label>
+                <input type="password" id="portalPassword" placeholder="••••••••">
+            </div>
+            <button class="btn-full btn-primary" onclick="verifyPortal('admin')">دخول لوحة المحل (Admin)</button>
+            <button class="btn-full" style="background: var(--secondary); color:#000;" onclick="verifyPortal('dev')">دخول لوحة المبرمج (Developer)</button>
+        </div>
+    </div>
+
+    <!-- الفوتر -->
+    <footer>
+        <p id="footerStoreText">مركز كريم للدشات والإلكترونيات - وكيل معتمد قنوات beIN SPORTS</p>
+        <p class="dev-credit">تصميم وبرمجة: عبدالله طاهر سماق</p>
+        <button class="portal-trigger" onclick="openAuthModal()">🔐 دخول الإدارة / المبرمج</button>
+    </footer>
+
+    <script>
+        // البيانات الافتراضية لمركز كريم
+        const defaultSettings = {
+            storeName: "مركز كريم للدشات والإلكترونيات",
+            storeSub: "KAREM CENTER - بإدارة كريم سماق أبو الحسن",
+            branches: "فرع 1: سراقب - السوق الرئيسي | فرع 2: إدلب - دوار المتنبي",
+            phone1: "963959354628",
+            phone2: "963959620449",
+            primaryColor: "#0f3d7a",
+            status: "active"
+        };
+
+        const defaultProducts = [
+            { id: 1, name: "شاشة SAMSUNG 55 بوصة 4K Smart", cat: "شاشات", price: 420, desc: "دقة فائقة UHD مع نظام ذكي وكفالة", available: true },
+            { id: 2, name: "شاشة LG 43 بوصة FHD", cat: "شاشات", price: 260, desc: "ألوان نقية وصوت محيطي ممتاز", available: true },
+            { id: 3, name: "شاشة PRADO 32 بوصة LED", cat: "شاشات", price: 115, desc: "اقتصادية ومناسبة للغرف مع مداخل HDMI", available: true },
+            { id: 4, name: "مكيف انفيرتر 1.5 طن موفر للطاقة", cat: "مكيفات", price: 390, desc: "يعمل على الطاقة الشمسية والكهرباء بكفاءة", available: true },
+            { id: 5, name: "رسيفر HD متطور + صحن دش كامل", cat: "دشات ورسيفرات", price: 35, desc: "يشمل الصحن واللاقط والسلك والبرمجة", available: true },
+            { id: 6, name: "اشتراك قنوات beIN SPORTS الرسمي", cat: "اشتراكات IPTV و beIN", price: 95, desc: "تجديد وتفعيل فوري - وكيل معتمد", available: true },
+            { id: 7, name: "سيرفر IPTV سنوي شامل", cat: "اشتراكات IPTV و beIN", price: 25, desc: "جميع القنوات الرياضية والترفيهية بجودة عالية", available: true },
+            { id: 8, name: "جهاز تحكم (ريموت) شامل للشاشات والرسيفرات", cat: "أجهزة تحكم", price: 5, desc: "متوفر لجميع أنواع الشاشات والرسيفرات", available: true }
+        ];
+
+        let settings = JSON.parse(localStorage.getItem('karem_settings')) || defaultSettings;
+        let products = JSON.parse(localStorage.getItem('karem_products')) || defaultProducts;
+        let cart = [];
+        let currentCategory = 'الكل';
+
+        function applySettings() {
+            document.documentElement.style.setProperty('--primary', settings.primaryColor);
+            document.getElementById('uiStoreName').textContent = settings.storeName;
+            document.getElementById('heroName').textContent = settings.storeName;
+            document.getElementById('uiStoreSub').textContent = settings.storeSub;
+            document.getElementById('uiBranches').textContent = settings.branches;
+            document.getElementById('footerStoreText').textContent = settings.storeName + " - وكيل معتمد قنوات beIN SPORTS";
+
+            // تعبئة حقول لوحة المطور
+            document.getElementById('devStoreName').value = settings.storeName;
+            document.getElementById('devStoreSub').value = settings.storeSub;
+            document.getElementById('devBranches').value = settings.branches;
+            document.getElementById('devPhone1').value = settings.phone1;
+            document.getElementById('devPhone2').value = settings.phone2;
+            document.getElementById('devPrimaryColor').value = settings.primaryColor;
+            document.getElementById('devAppStatus').value = settings.status;
+
+            // التحقق من حالة الاشتراك
+            document.getElementById('suspendedScreen').style.display = settings.status === 'suspended' ? 'flex' : 'none';
+        }
+
+        function filterCat(cat, btn) {
+            currentCategory = cat;
+            document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderProducts();
+        }
+
+        function renderProducts() {
+            const grid = document.getElementById('productsGrid');
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            grid.innerHTML = '';
+
+            const filtered = products.filter(p => {
+                const matchCat = currentCategory === 'الكل' || p.cat === currentCategory;
+                const matchSearch = p.name.toLowerCase().includes(query) || p.desc.toLowerCase().includes(query);
+                return matchCat && matchSearch;
+            });
+
+            filtered.forEach(p => {
+                grid.innerHTML += `
+                    <div class="product-card">
+                        <div>
+                            <div class="product-cat">${p.cat}</div>
+                            <div class="product-title">${p.name}</div>
+                            <div class="product-desc">${p.desc}</div>
+                        </div>
+                        <div class="product-footer">
+                            <span class="price">$${p.price}</span>
+                            <button class="add-btn" ${!p.available ? 'disabled' : ''} onclick="addToCart(${p.id})">
+                                ${p.available ? '+ أضف للسلة' : 'نفذت الكمية'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function addToCart(id) {
+            const item = products.find(p => p.id === id);
+            if (!item) return;
+            const existing = cart.find(c => c.id === id);
+            if (existing) {
+                existing.qty++;
+            } else {
+                cart.push({ ...item, qty: 1 });
+            }
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            document.getElementById('cartCount').textContent = cart.reduce((sum, item) => sum + item.qty, 0);
+            const container = document.getElementById('cartItems');
+            container.innerHTML = '';
+            let total = 0;
+
+            if (cart.length === 0) {
+                container.innerHTML = '<p style="text-align:center; color:#64748b;">السلة فارغة حالياً</p>';
+            } else {
+                cart.forEach((item, index) => {
+                    total += item.price * item.qty;
+                    container.innerHTML += `
+                        <div class="admin-item">
+                            <div>
+                                <strong>${item.name}</strong><br>
+                                <small>$${item.price} × ${item.qty}</small>
+                            </div>
+                            <button class="btn-danger" onclick="removeFromCart(${index})">حذف</button>
+                        </div>
+                    `;
+                });
+            }
+            document.getElementById('cartTotal').textContent = '$' + total;
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCartUI();
+        }
+
+        function sendOrderWhatsApp() {
+            if (cart.length === 0) {
+                alert('يرجى إضافة منتجات للسلة أولاً');
+                return;
+            }
+            const branchKey = document.getElementById('selectedBranch').value;
+            const phone = settings[branchKey];
+            const branchName = branchKey === 'phone1' ? 'فرع سراقب' : 'فرع إدلب';
+            const customer = document.getElementById('customerInfo').value || 'زبون عبر التطبيق';
+
+            let msg = `مرحباً ${settings.storeName} (${branchName}) 👋\nطلب جديد من: ${customer}\n\nالطلبات:\n`;
+            let total = 0;
+            cart.forEach(item => {
+                msg += `- ${item.name} (العدد: ${item.qty}) = $${item.price * item.qty}\n`;
+                total += item.price * item.qty;
+            });
+            msg += `\nالمجموع الكلي: $${total}`;
+
+            window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+
+        // إدارة المحل
+        function renderAdminProducts() {
+            const list = document.getElementById('adminProductsList');
+            list.innerHTML = '';
+            products.forEach(p => {
+                list.innerHTML += `
+                    <div class="admin-item">
+                        <div>
+                            <strong>${p.name}</strong> ($${p.price})<br>
+                            <small>${p.cat} - ${p.available ? 'متوفر' : 'غير متوفر'}</small>
+                        </div>
+                        <div style="display:flex; gap:5px;">
+                            <button class="add-btn" style="padding:4px 8px; font-size:0.75rem;" onclick="toggleAvailability(${p.id})">
+                                ${p.available ? 'إيقاف' : 'تفعيل'}
+                            </button>
+                            <button class="btn-danger" onclick="deleteProduct(${p.id})">حذف</button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function addProduct() {
+            const name = document.getElementById('newProdName').value.trim();
+            const cat = document.getElementById('newProdCat').value;
+            const price = parseFloat(document.getElementById('newProdPrice').value);
+            const desc = document.getElementById('newProdDesc').value.trim();
+
+            if (!name || isNaN(price)) {
+                alert('يرجى إدخال اسم المنتج والسعر بشكل صحيح');
+                return;
+            }
+
+            products.unshift({
+                id: Date.now(),
+                name,
+                cat,
+                price,
+                desc: desc || 'متوفر لدى المركز',
+                available: true
+            });
+
+            localStorage.setItem('karem_products', JSON.stringify(products));
+            document.getElementById('newProdName').value = '';
+            document.getElementById('newProdPrice').value = '';
+            document.getElementById('newProdDesc').value = '';
+            renderAdminProducts();
+            renderProducts();
+            alert('تمت إضافة المنتج بنجاح!');
+        }
+
+        function toggleAvailability(id) {
+            const prod = products.find(p => p.id === id);
+            if (prod) {
+                prod.available = !prod.available;
+                localStorage.setItem('karem_products', JSON.stringify(products));
+                renderAdminProducts();
+                renderProducts();
+            }
+        }
+
+        function deleteProduct(id) {
+            products = products.filter(p => p.id !== id);
+            localStorage.setItem('karem_products', JSON.stringify(products));
+            renderAdminProducts();
+            renderProducts();
+        }
+
+        // إعدادات المطور
+        function saveDevSettings() {
+            settings = {
+                storeName: document.getElementById('devStoreName').value,
+                storeSub: document.getElementById('devStoreSub').value,
+                branches: document.getElementById('devBranches').value,
+                phone1: document.getElementById('devPhone1').value,
+                phone2: document.getElementById('devPhone2').value,
+                primaryColor: document.getElementById('devPrimaryColor').value,
+                status: document.getElementById('devAppStatus').value
+            };
+            localStorage.setItem('karem_settings', JSON.stringify(settings));
+            applySettings();
+            alert('تم حفظ إعدادات النظام وتطبيقها فوراً!');
+        }
+
+        function resetDemoData() {
+            localStorage.removeItem('karem_settings');
+            localStorage.removeItem('karem_products');
+            location.reload();
+        }
+
+        // التنقل والصلاحيات
+        function openAuthModal() {
+            document.getElementById('portalPassword').value = '';
+            document.getElementById('authModal').classList.add('open');
+        }
+
+        function openCartModal() {
+            updateCartUI();
+            document.getElementById('cartModal').classList.add('open');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('open');
+        }
+
+        function verifyPortal(role) {
+            const pass = document.getElementById('portalPassword').value;
+            if (pass === 'Abod2006') {
+                closeModal('authModal');
+                document.getElementById('suspendedScreen').style.display = 'none';
+                switchView(role);
+            } else {
+                alert('كلمة المرور غير صحيحة!');
+            }
+        }
+
+        function switchView(viewName) {
+            document.querySelectorAll('.panel-view').forEach(v => v.classList.remove('active'));
+            document.getElementById('backToStoreBtn').style.display = viewName === 'store' ? 'none' : 'inline-flex';
+
+            if (viewName === 'store') {
+                document.getElementById('storeView').classList.add('active');
+                applySettings();
+            } else if (viewName === 'admin') {
+                document.getElementById('adminView').classList.add('active');
+                renderAdminProducts();
+            } else if (viewName === 'dev') {
+                document.getElementById('devView').classList.add('active');
+            }
+        }
+
+        // التشغيل الأولي
+        applySettings();
+        renderProducts();
+    </script>
+</body>
+</html>
