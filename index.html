@@ -40,6 +40,34 @@
     * { box-sizing: border-box; font-family: 'Cairo', sans-serif; margin: 0; padding: 0; }
     body { background: var(--bg); color: var(--text); padding-bottom: 100px; transition: background 0.25s ease, color 0.25s ease; }
 
+    /* شريط/نافذة تثبيت التطبيق */
+    #install-banner {
+      display: none;
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(94%, 440px);
+      background: linear-gradient(135deg, #0f3d7a 0%, #1d5bb5 100%);
+      color: #fff;
+      padding: 14px 16px;
+      border-radius: 16px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
+      z-index: 1200;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      animation: slideDown 0.3s ease;
+    }
+    #install-banner.show { display: flex; }
+    @keyframes slideDown {
+      from { transform: translate(-50%, -20px); opacity: 0; }
+      to { transform: translate(-50%, 0); opacity: 1; }
+    }
+    .install-text { font-size: 0.86rem; font-weight: 700; line-height: 1.4; }
+    .install-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
     /* شاشة بوابة الدخول عند فتح الرابط */
     #welcome-gate {
       position: fixed; inset: 0; z-index: 900;
@@ -178,11 +206,6 @@
     }
     .price-usd { font-size: 1.35rem; font-weight: 900; color: #3b82f6; }
     [data-theme="light"] .price-usd { color: var(--primary); }
-    .price-syp {
-      font-size: 0.78rem; color: var(--text); font-weight: 700;
-      background: var(--surface); border: 1px solid var(--border);
-      padding: 4px 10px; border-radius: 99px;
-    }
 
     .panel { display: none; background: var(--card); padding: 22px; border-radius: var(--radius); box-shadow: var(--shadow); border: 1px solid var(--border); }
     .panel.active { display: block; }
@@ -231,6 +254,17 @@
   </style>
 </head>
 <body data-theme="light">
+
+<!-- شريط سؤال تثبيت التطبيق -->
+<div id="install-banner">
+  <div class="install-text">
+    📲 هل تريد تثبيت تطبيق<br><strong>مركز كريم</strong> على جهازك؟
+  </div>
+  <div class="install-actions">
+    <button class="btn btn-success" id="btn-install-app" style="padding:7px 12px; font-size:0.8rem;">⬇️ تثبيت</button>
+    <button class="btn btn-light" onclick="dismissInstallBanner()" style="padding:7px 10px; font-size:0.8rem;">لاحقاً</button>
+  </div>
+</div>
 
 <!-- بوابة الدخول الرئيسية -->
 <div id="welcome-gate">
@@ -385,7 +419,7 @@
 </div>
 
 <div class="cart-bar" id="cart-bar">
-  <div><strong id="cart-count">0</strong> منتجات | <strong id="cart-total" style="color:#fde047;">0$</strong></div>
+  <div><strong id="cart-count">0</strong> منتجات | <strong id="cart-total" style="color:#fde047;">0 ل.س</strong></div>
   <button class="btn btn-success" onclick="openCartModal()">🛒 إتمام الطلب</button>
 </div>
 
@@ -696,8 +730,7 @@
           </div>
           <div>
             <div class="price-row">
-              <div class="price-usd">${p.price} $</div>
-              <div class="price-syp">≈ ${(p.price * rate).toLocaleString()} ل.س</div>
+              <div class="price-usd">${(p.price * rate).toLocaleString()} ل.س</div>
             </div>
             <button class="btn btn-primary" style="width:100%; justify-content:center; padding:11px;" ${!inStock ? 'disabled' : ''} onclick="addToCart(${p.id})">
               ${inStock ? '🛒 أضف إلى السلة' : 'غير متوفر حالياً'}
@@ -744,6 +777,10 @@
 
   function closeLoginModal() {
     document.getElementById('login-modal').classList.remove('open');
+    // إذا المستخدم مو مسجل دخول وضغط إلغاء، يرجعه لبوابة الدخول الرئيسية
+    if (!currentUser) {
+      document.getElementById('welcome-gate').classList.remove('hidden');
+    }
     pendingView = null;
   }
 
@@ -813,21 +850,23 @@
   function updateCartBar() {
     const bar = document.getElementById('cart-bar');
     if (!cart.length) { bar.classList.remove('show'); return; }
-    const total = cart.reduce((sum, i) => sum + Number(i.price), 0);
+    const rate = Number(appSettings.exchange_rate) || 150;
+    const totalSyp = cart.reduce((sum, i) => sum + Number(i.price), 0) * rate;
     document.getElementById('cart-count').textContent = cart.length;
-    document.getElementById('cart-total').textContent = total + '$';
+    document.getElementById('cart-total').textContent = totalSyp.toLocaleString() + ' ل.س';
     bar.classList.add('show');
   }
 
   function openCartModal() {
     const list = document.getElementById('cart-items-list');
-    const total = cart.reduce((sum, i) => sum + Number(i.price), 0);
+    const rate = Number(appSettings.exchange_rate) || 150;
+    const totalSyp = cart.reduce((sum, i) => sum + Number(i.price), 0) * rate;
     list.innerHTML = cart.map((item, idx) =>
       `<div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid var(--border);">
-        <span>${item.name} (${item.price}$)</span>
+        <span>${item.name} (${(item.price * rate).toLocaleString()} ل.س)</span>
         <button class="btn btn-danger" style="padding:2px 8px; font-size:0.75rem;" onclick="removeFromCart(${idx})">حذف</button>
       </div>`
-    ).join('') + `<div style="margin-top:8px; font-weight:800;">الإجمالي: ${total}$</div>`;
+    ).join('') + `<div style="margin-top:8px; font-weight:800;">الإجمالي: ${totalSyp.toLocaleString()} ل.س</div>`;
     document.getElementById('cart-modal').classList.add('open');
   }
 
@@ -868,8 +907,10 @@
       return;
     }
 
+    const rate = Number(appSettings.exchange_rate) || 150;
+    const totalSyp = (total * rate).toLocaleString();
     document.getElementById('order-success-msg').innerHTML =
-      `شكراً لك <strong>${name}</strong>، وصل طلبك لإدارة <strong>${branch}</strong> بقيمة <strong>${total}$</strong>.<br>سيتم التواصل معك على الرقم <strong>${phone}</strong> لتأكيد التسليم.`;
+      `شكراً لك <strong>${name}</strong>، وصل طلبك لإدارة <strong>${branch}</strong> بقيمة <strong>${totalSyp} ل.س</strong>.<br>سيتم التواصل معك على الرقم <strong>${phone}</strong> لتأكيد التسليم.`;
     cart = [];
     updateCartBar();
     document.getElementById('order-name').value = '';
@@ -888,6 +929,7 @@
     if (error) return alert('خطأ: ' + error.message);
     appSettings.exchange_rate = rate;
     renderProducts();
+    updateCartBar();
     alert('تم تحديث سعر الصرف بنجاح!');
   }
 
@@ -1062,6 +1104,41 @@
     await loadSettings();
     alert('تم حفظ إعدادات النظام على Supabase بنجاح!');
   }
+
+  // ====== تثبيت التطبيق (PWA Install Prompt) ======
+  let deferredPrompt = null;
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+
+    if (!sessionStorage.getItem('kareem_install_dismissed')) {
+      document.getElementById('install-banner').classList.add('show');
+    }
+  });
+
+  document.getElementById('btn-install-app').addEventListener('click', async () => {
+    const banner = document.getElementById('install-banner');
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      banner.classList.remove('show');
+    } else {
+      alert('لتثبيت التطبيق على الآيفون: اضغط على زر المشاركة (Share) بالأسفل ثم اختر "إضافة إلى الشاشة الرئيسية".');
+      banner.classList.remove('show');
+    }
+  });
+
+  function dismissInstallBanner() {
+    document.getElementById('install-banner').classList.remove('show');
+    sessionStorage.setItem('kareem_install_dismissed', '1');
+  }
+
+  window.addEventListener('appinstalled', () => {
+    document.getElementById('install-banner').classList.remove('show');
+    deferredPrompt = null;
+  });
 
   initApp();
 
