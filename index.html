@@ -506,6 +506,7 @@
   const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
   const DEV_EMAIL = 'tahrsmaq@gmail.com';
+  const ADMIN_EMAIL = 'karim.s7at@gmail.com';
   const STORAGE_BUCKET = 'product-images';
 
   let currentUser = null;
@@ -521,6 +522,15 @@
   let allProducts = [];
   let selectedGroup = 'الكل';
   let cart = [];
+
+  // دالة مساعدة لتحديد اللوحة الصحيحة تلقائياً حسب إيميل الحساب
+  function getDefaultViewForUser(user) {
+    if (!user || !user.email) return 'store';
+    const email = user.email.toLowerCase();
+    if (email === DEV_EMAIL.toLowerCase()) return 'dev';
+    if (email === ADMIN_EMAIL.toLowerCase()) return 'admin';
+    return 'store';
+  }
 
   // ====== بوابة الدخول ======
   function hideGate() {
@@ -624,6 +634,8 @@
     if (currentUser) {
       hideGate();
       startOrdersRealtime();
+      // تحويل تلقائي للوحة المناسبة (الإدارة أو المطور) عند فتح الموقع
+      switchView(getDefaultViewForUser(currentUser));
     }
   }
 
@@ -636,7 +648,7 @@
       const email = currentUser.email.toLowerCase();
       if (email === DEV_EMAIL.toLowerCase()) {
         roleBadge.textContent = '💻 المطور (Abod-Dev)';
-      } else if (email === 'karim.s7at@gmail.com') {
+      } else if (email === ADMIN_EMAIL.toLowerCase()) {
         roleBadge.textContent = '⚙️ إدارة المحل';
       } else {
         roleBadge.textContent = '👤 ' + currentUser.email;
@@ -855,7 +867,7 @@
       updateAuthUI();
       startOrdersRealtime();
 
-      const target = pendingView || 'store';
+      const target = pendingView || getDefaultViewForUser(currentUser);
       closeLoginModal(false);
       hideGate();
 
