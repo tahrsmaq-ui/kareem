@@ -298,12 +298,10 @@
     </div>
     <div class="header-actions">
       <button class="btn btn-light" id="theme-toggle" onclick="toggleTheme()">🌙 داكن</button>
-      <button class="btn btn-light" onclick="switchView('store')">🛍️ المتجر</button>
-      <button class="btn btn-light" style="position:relative;" onclick="openProtected('admin')">
-        ⚙️ الإدارة
-        <span id="order-badge" style="display:none; position:absolute; top:-6px; left:-6px; background:#ef4444; color:#fff; font-size:0.7rem; font-weight:900; min-width:20px; height:20px; border-radius:99px; align-items:center; justify-content:center; padding:0 5px;">0</span>
-      </button>
-      <button class="btn btn-light" onclick="openProtected('dev')">💻 المطور</button>
+      <span id="user-role-badge" style="background:rgba(255,255,255,0.16); color:#fff; padding:8px 14px; border-radius:12px; font-size:0.84rem; font-weight:800; border:1px solid rgba(255,255,255,0.2);">
+        👀 زبون (تصفح)
+      </span>
+      <button class="btn btn-success" id="btn-header-login" onclick="openAccountSwitch()">🔐 دخول</button>
       <button class="btn btn-danger" id="btn-logout" style="display:none;" onclick="handleLogout()">🚪 خروج</button>
     </div>
   </div>
@@ -538,6 +536,10 @@
     openProtected(role);
   }
 
+  function openAccountSwitch() {
+    document.getElementById('welcome-gate').classList.remove('hidden');
+  }
+
   // ====== الوضع الداكن ======
   function applyTheme(theme) {
     document.body.setAttribute('data-theme', theme);
@@ -580,21 +582,15 @@
         if (!currentUser) return;
 
         newOrdersCount++;
-        const badge = document.getElementById('order-badge');
-        if (badge) {
-          badge.textContent = newOrdersCount;
-          badge.style.display = 'flex';
-        }
-
         playOrderBeep();
 
         if ('Notification' in window && Notification.permission === 'granted') {
-          new Notification('🛒 طلب جديد - مركز كريم', {
+          new Notification('🛒 تم إرسال طلب جديد - مركز كريم', {
             body: `${order.customer_name} (${order.branch}) - ${order.total_usd}$`,
             icon: 'icon-192.png'
           });
         } else {
-          alert(`🛒 وصل طلب جديد من ${order.customer_name} (${order.branch}) بقيمة ${order.total_usd}$`);
+          alert(`🛒 تم إرسال طلب جديد من ${order.customer_name} (${order.branch}) بقيمة ${order.total_usd}$`);
         }
 
         if (document.getElementById('view-admin').classList.contains('active')) {
@@ -622,7 +618,26 @@
   }
 
   function updateAuthUI() {
-    document.getElementById('btn-logout').style.display = currentUser ? 'inline-flex' : 'none';
+    const roleBadge = document.getElementById('user-role-badge');
+    const loginBtn = document.getElementById('btn-header-login');
+    const logoutBtn = document.getElementById('btn-logout');
+
+    if (currentUser) {
+      const email = currentUser.email.toLowerCase();
+      if (email === DEV_EMAIL.toLowerCase()) {
+        roleBadge.textContent = '💻 المطور (Abod-Dev)';
+      } else if (email === 'karim.s7at@gmail.com') {
+        roleBadge.textContent = '⚙️ إدارة المحل';
+      } else {
+        roleBadge.textContent = '👤 ' + currentUser.email;
+      }
+      loginBtn.style.display = 'none';
+      logoutBtn.style.display = 'inline-flex';
+    } else {
+      roleBadge.textContent = '👀 زبون (تصفح)';
+      loginBtn.style.display = 'inline-flex';
+      logoutBtn.style.display = 'none';
+    }
   }
 
   async function loadSettings() {
@@ -747,8 +762,6 @@
     document.getElementById('view-dev').classList.toggle('active', view === 'dev');
     if (view === 'admin') {
       newOrdersCount = 0;
-      const b = document.getElementById('order-badge');
-      if (b) b.style.display = 'none';
       loadSubs();
       loadOrders();
     }
