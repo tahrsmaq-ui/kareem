@@ -5,136 +5,206 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>مركز كريم للدشات والإلكترونيات</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     :root {
       --primary: #0f3d7a;
-      --bg: #f4f6f9;
+      --primary-light: #1d5bb5;
+      --accent: #f59e0b;
+      --bg: #eef2f7;
       --card: #ffffff;
-      --text: #1e293b;
+      --surface: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
       --muted: #64748b;
-      --success: #16a34a;
-      --danger: #dc2626;
+      --success: #10b981;
+      --danger: #ef4444;
       --warning: #f59e0b;
-      --radius: 14px;
+      --radius: 20px;
+      --shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.12);
     }
-    * { box-sizing: border-box; font-family: 'Cairo', sans-serif; margin: 0; padding: 0; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 90px; }
 
-    header {
-      background: var(--primary); color: #fff; padding: 16px 20px;
-      position: sticky; top: 0; z-index: 100; box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    /* متغيرات الوضع الداكن */
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --card: #151e32;
+      --surface: #1e293b;
+      --border: #2a3750;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --shadow: 0 12px 32px -10px rgba(0, 0, 0, 0.45);
     }
-    .header-top { display: flex; justify-content: space-between; align-items: center; max-width: 1100px; margin: auto; flex-wrap: wrap; gap: 10px; }
-    .brand h1 { font-size: 1.35rem; font-weight: 800; }
-    .brand p { font-size: 0.82rem; opacity: 0.9; }
+
+    * { box-sizing: border-box; font-family: 'Cairo', sans-serif; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 100px; transition: background 0.25s ease, color 0.25s ease; }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, var(--primary) 0%, #09244a 100%);
+      color: #fff; padding: 18px 20px;
+      position: sticky; top: 0; z-index: 100;
+      box-shadow: 0 8px 24px rgba(9, 36, 74, 0.28);
+    }
+    .header-top { display: flex; justify-content: space-between; align-items: center; max-width: 1180px; margin: auto; flex-wrap: wrap; gap: 12px; }
+    .brand h1 { font-size: 1.4rem; font-weight: 900; letter-spacing: -0.3px; }
+    .brand p { font-size: 0.82rem; opacity: 0.85; font-weight: 600; }
     .header-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
     .btn {
-      border: none; padding: 8px 14px; border-radius: 10px; cursor: pointer;
-      font-weight: 700; font-size: 0.85rem; transition: 0.2s; display: inline-flex; align-items: center; gap: 6px;
+      border: none; padding: 9px 14px; border-radius: 12px; cursor: pointer;
+      font-weight: 700; font-size: 0.85rem; transition: all 0.2s ease; display: inline-flex; align-items: center; gap: 6px;
       text-decoration: none;
     }
-    .btn:active { transform: scale(0.97); }
-    .btn-light { background: rgba(255,255,255,0.18); color: #fff; }
-    .btn-light:hover { background: rgba(255,255,255,0.3); }
-    .btn-primary { background: var(--primary); color: #fff; }
+    .btn:active { transform: scale(0.96); }
+    .btn-light { background: rgba(255,255,255,0.14); color: #fff; backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,0.15); }
+    .btn-light:hover { background: rgba(255,255,255,0.25); }
+    .btn-primary { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); color: #fff; }
+    .btn-primary:hover { filter: brightness(1.08); box-shadow: 0 6px 16px rgba(15, 61, 122, 0.35); }
     .btn-success { background: var(--success); color: #fff; }
     .btn-danger { background: var(--danger); color: #fff; }
     .btn-warning { background: var(--warning); color: #fff; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
     .banner {
-      background: #0b2c59; color: #fde047; font-size: 0.88rem; font-weight: 700;
-      padding: 8px 16px; text-align: center;
+      background: #061833; color: #fde047; font-size: 0.88rem; font-weight: 700;
+      padding: 9px 16px; text-align: center; border-bottom: 1px solid rgba(253, 224, 71, 0.15);
     }
 
-    .container { max-width: 1100px; margin: 18px auto; padding: 0 14px; }
+    .container { max-width: 1180px; margin: 22px auto; padding: 0 16px; }
 
-    .controls { display: flex; flex-direction: column; gap: 12px; margin-bottom: 18px; }
+    /* القوائم السبعة المنفصلة */
+    .main-tabs {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+      gap: 10px; margin-bottom: 18px;
+    }
+    .tab-card {
+      background: var(--card); border: 1.5px solid var(--border); border-radius: 16px;
+      padding: 12px 8px; text-align: center; cursor: pointer; font-weight: 800;
+      font-size: 0.88rem; color: var(--text); transition: all 0.22s ease;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+    }
+    .tab-card span.icon { font-size: 1.35rem; }
+    .tab-card:hover { transform: translateY(-2px); border-color: var(--primary-light); }
+    .tab-card.active {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+      color: #fff; border-color: transparent;
+      box-shadow: 0 10px 20px rgba(15, 61, 122, 0.28);
+    }
+
+    /* Search */
+    .controls { margin-bottom: 22px; }
     .search-box {
-      width: 100%; padding: 12px 16px; border: 1.5px solid #cbd5e1; border-radius: 12px;
-      font-size: 0.95rem; outline: none; background: #fff;
+      width: 100%; padding: 14px 18px; border: 1.5px solid var(--border); border-radius: 16px;
+      font-size: 0.96rem; outline: none; background: var(--card); color: var(--text);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04); transition: 0.2s;
     }
-    .search-box:focus { border-color: var(--primary); }
-    .cats { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
-    .cat-btn {
-      background: #fff; color: var(--text); border: 1.5px solid #cbd5e1;
-      padding: 7px 14px; border-radius: 99px; cursor: pointer; white-space: nowrap; font-weight: 700; font-size: 0.85rem;
-    }
-    .cat-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .search-box:focus { border-color: var(--primary-light); box-shadow: 0 0 0 4px rgba(29, 91, 181, 0.15); }
 
-    /* Products Grid with Images */
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+    /* Modern Products Grid */
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
     .card {
       background: var(--card); border-radius: var(--radius); overflow: hidden;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.05); display: flex; flex-direction: column; justify-content: space-between;
-      border: 1px solid #e2e8f0;
+      box-shadow: var(--shadow); display: flex; flex-direction: column;
+      border: 1px solid var(--border); transition: all 0.25s ease; position: relative;
     }
-    .card-img {
-      width: 100%; height: 180px; object-fit: cover; background: #f1f5f9;
-      display: flex; align-items: center; justify-content: center; color: #94a3b8; font-size: 0.85rem; font-weight: 700;
+    .card:hover { transform: translateY(-5px); border-color: var(--primary-light); }
+
+    .card-media { position: relative; width: 100%; height: 185px; overflow: hidden; }
+    .card-img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.35s ease; }
+    .card:hover .card-img { transform: scale(1.04); }
+
+    .card-placeholder {
+      width: 100%; height: 100%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+      color: #fff; font-weight: 800; font-size: 0.85rem;
     }
-    .card-body { padding: 14px; display: flex; flex-direction: column; flex: 1; justify-content: space-between; }
-    .badge {
-      display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 3px 9px;
-      border-radius: 99px; background: #e0ecff; color: var(--primary); margin-bottom: 6px; width: fit-content;
+    .card-placeholder .big-icon { font-size: 3.1rem; filter: drop-shadow(0 6px 12px rgba(0,0,0,0.25)); }
+    .bg-screens { background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 100%); }
+    .bg-dishes { background: linear-gradient(135deg, #134e4a 0%, #0d9488 100%); }
+    .bg-lnb { background: linear-gradient(135deg, #0e7490 0%, #0284c7 100%); }
+    .bg-cables { background: linear-gradient(135deg, #3730a3 0%, #4f46e5 100%); }
+    .bg-remotes { background: linear-gradient(135deg, #581c87 0%, #9333ea 100%); }
+    .bg-subs { background: linear-gradient(135deg, #7c2d12 0%, #f59e0b 100%); }
+
+    .floating-badge {
+      position: absolute; top: 12px; right: 12px;
+      background: rgba(15, 23, 42, 0.78); color: #fff;
+      backdrop-filter: blur(6px); font-size: 0.72rem; font-weight: 800;
+      padding: 4px 10px; border-radius: 99px;
     }
-    .badge-out { background: #fee2e2; color: #991b1b; }
-    .card h3 { font-size: 1rem; margin-bottom: 6px; color: #0f172a; }
-    .card p.desc { font-size: 0.82rem; color: var(--muted); margin-bottom: 12px; line-height: 1.5; }
-    .price-box { margin-bottom: 10px; }
-    .price-usd { font-size: 1.25rem; font-weight: 800; color: var(--primary); }
-    .price-syp { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+    .floating-out {
+      position: absolute; top: 12px; left: 12px;
+      background: #ef4444; color: #fff; font-size: 0.72rem; font-weight: 800;
+      padding: 4px 10px; border-radius: 99px;
+    }
+
+    .card-body { padding: 16px; display: flex; flex-direction: column; flex: 1; justify-content: space-between; }
+    .card h3 { font-size: 1.03rem; font-weight: 800; margin-bottom: 6px; color: var(--text); line-height: 1.4; }
+    .card p.desc { font-size: 0.82rem; color: var(--muted); margin-bottom: 14px; line-height: 1.55; }
+
+    .price-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 12px; padding-top: 10px; border-top: 1px dashed var(--border);
+    }
+    .price-usd { font-size: 1.35rem; font-weight: 900; color: #3b82f6; }
+    [data-theme="light"] .price-usd { color: var(--primary); }
+    .price-syp {
+      font-size: 0.78rem; color: var(--text); font-weight: 700;
+      background: var(--surface); border: 1px solid var(--border);
+      padding: 4px 10px; border-radius: 99px;
+    }
 
     /* Panels */
-    .panel { display: none; background: #fff; padding: 20px; border-radius: var(--radius); box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
+    .panel { display: none; background: var(--card); padding: 22px; border-radius: var(--radius); box-shadow: var(--shadow); border: 1px solid var(--border); }
     .panel.active { display: block; }
-    .panel h2 { font-size: 1.2rem; margin-bottom: 14px; color: var(--primary); border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; }
+    .panel h2 { font-size: 1.25rem; margin-bottom: 14px; color: var(--text); border-bottom: 2px solid var(--border); padding-bottom: 8px; }
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 14px; }
     input, select, textarea {
-      width: 100%; padding: 10px 12px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 0.9rem; outline: none;
+      width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 10px;
+      font-size: 0.9rem; outline: none; background: var(--surface); color: var(--text);
     }
-    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary-light); }
 
     table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.85rem; }
-    th, td { border-bottom: 1px solid #e2e8f0; padding: 10px 8px; text-align: right; vertical-align: middle; }
-    th { background: #f8fafc; font-weight: 800; color: #334155; }
+    th, td { border-bottom: 1px solid var(--border); padding: 10px 8px; text-align: right; vertical-align: middle; }
+    th { background: var(--surface); font-weight: 800; color: var(--text); }
     .table-wrap { overflow-x: auto; }
-    .thumb { width: 46px; height: 46px; object-fit: cover; border-radius: 8px; background: #f1f5f9; }
-    .expiring-soon { background: #fee2e2; color: #991b1b; font-weight: 700; }
+    .thumb { width: 46px; height: 46px; object-fit: cover; border-radius: 10px; background: var(--surface); }
+    .expiring-soon { background: rgba(239, 68, 68, 0.16); color: #ef4444; font-weight: 700; }
 
     /* Floating Cart */
     .cart-bar {
-      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
-      width: min(94%, 600px); background: #0f172a; color: #fff;
-      padding: 12px 18px; border-radius: 16px; display: none; justify-content: space-between; align-items: center;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.25); z-index: 200;
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      width: min(94%, 560px); background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(10px);
+      color: #fff; padding: 12px 18px; border-radius: 18px;
+      display: none; justify-content: space-between; align-items: center;
+      box-shadow: 0 14px 32px rgba(0,0,0,0.35); z-index: 200; border: 1px solid rgba(255,255,255,0.12);
     }
     .cart-bar.show { display: flex; }
 
     /* Modal */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none;
-      align-items: center; justify-content: center; z-index: 300; padding: 16px;
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center; z-index: 300; padding: 16px;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
-      background: #fff; width: 100%; max-width: 460px; border-radius: 16px; padding: 20px;
-      max-height: 92vh; overflow-y: auto;
+      background: var(--card); color: var(--text); width: 100%; max-width: 460px; border-radius: 20px; padding: 22px;
+      max-height: 92vh; overflow-y: auto; box-shadow: 0 24px 48px rgba(0,0,0,0.3); border: 1px solid var(--border);
     }
-    .modal h3 { margin-bottom: 12px; color: var(--primary); }
-    .modal label { font-size: 0.82rem; font-weight: 700; color: #334155; display: block; margin-top: 8px; margin-bottom: 3px; }
+    .modal h3 { margin-bottom: 12px; color: var(--text); font-weight: 900; }
+    .modal label { font-size: 0.82rem; font-weight: 700; color: var(--muted); display: block; margin-top: 8px; margin-bottom: 3px; }
 
-    /* Kill Switch Screen */
     #suspended-screen {
       display: none; position: fixed; inset: 0; background: #0f172a; color: #fff;
       z-index: 9999; align-items: center; justify-content: center; text-align: center; padding: 24px;
     }
     #suspended-screen.show { display: flex; }
-    .loader { text-align: center; padding: 40px; font-weight: 700; color: var(--muted); grid-column: 1 / -1; }
+    .loader { text-align: center; padding: 48px; font-weight: 700; color: var(--muted); grid-column: 1 / -1; }
   </style>
 </head>
-<body>
+<body data-theme="light">
 
 <div id="suspended-screen">
   <div>
@@ -151,6 +221,7 @@
       <p id="ui-store-sub">KAREM CENTER - جاري التحميل...</p>
     </div>
     <div class="header-actions">
+      <button class="btn btn-light" id="theme-toggle" onclick="toggleTheme()">🌙 داكن</button>
       <button class="btn btn-light" onclick="switchView('store')">🛍️ المتجر</button>
       <button class="btn btn-light" onclick="openProtected('admin')">⚙️ الإدارة</button>
       <button class="btn btn-light" onclick="openProtected('dev')">💻 المطور</button>
@@ -164,24 +235,42 @@
 
   <!-- 1. واجهة المتجر للزبائن -->
   <section id="view-store">
-    <div class="controls">
-      <input type="text" id="search-input" class="search-box" placeholder="🔍 ابحث عن شاشة، رسيفر، لاقط، تحكم، وصلة..." oninput="renderProducts()" />
-      <div class="cats" id="cats-bar"></div>
+    <div class="main-tabs">
+      <div class="tab-card active" onclick="selectGroup('الكل', this)"><span class="icon">🏠</span><span>الكل</span></div>
+      <div class="tab-card" onclick="selectGroup('شاشات', this)"><span class="icon">📺</span><span>الشاشات</span></div>
+      <div class="tab-card" onclick="selectGroup('دشات', this)"><span class="icon">📡</span><span>الدشات والرسيفرات</span></div>
+      <div class="tab-card" onclick="selectGroup('لواقط', this)"><span class="icon">📶</span><span>اللواقط</span></div>
+      <div class="tab-card" onclick="selectGroup('وصلات', this)"><span class="icon">🔌</span><span>الوصلات والملحقات</span></div>
+      <div class="tab-card" onclick="selectGroup('تحكم', this)"><span class="icon">🎮</span><span>أجهزة التحكم</span></div>
+      <div class="tab-card" onclick="selectGroup('اشتراكات', this)"><span class="icon">💎</span><span>الاشتراكات</span></div>
     </div>
+
+    <div class="controls">
+      <input type="text" id="search-input" class="search-box" placeholder="🔍 ابحث عن شاشة، رسيفر، لاقط، جهاز تحكم، وصلة..." oninput="renderProducts()" />
+    </div>
+
     <div id="products-container" class="grid">
       <div class="loader">جاري جلب المنتجات من قاعدة البيانات...</div>
     </div>
-    <p id="ui-branches" style="text-align:center; margin-top:28px; font-size:0.88rem; color:var(--muted); font-weight:700;"></p>
+    <p id="ui-branches" style="text-align:center; margin-top:32px; font-size:0.88rem; color:var(--muted); font-weight:700;"></p>
   </section>
 
   <!-- 2. لوحة الإدارة -->
   <section id="view-admin" class="panel">
     <h2>⚙️ لوحة إدارة المحل (مركز كريم)</h2>
 
-    <div style="background:#f8fafc; padding:12px; border-radius:12px; margin-bottom:16px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+    <div style="background:var(--surface); padding:12px; border-radius:12px; margin-bottom:16px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; border:1px solid var(--border);">
       <strong>💵 سعر صرف الدولار (ل.س):</strong>
       <input type="number" id="admin-rate" style="width:140px;" />
       <button class="btn btn-primary" onclick="saveExchangeRate()">تحديث الأسعار فوراً</button>
+    </div>
+
+    <h3 style="margin-bottom:8px;">🧾 الطلبات الواردة من التطبيق</h3>
+    <div class="table-wrap" style="margin-bottom:24px;">
+      <table>
+        <thead><tr><th>رقم / الزبون</th><th>الفرع</th><th>الطلبات</th><th>المجموع</th><th>الحالة</th></tr></thead>
+        <tbody id="admin-orders-body"></tbody>
+      </table>
     </div>
 
     <h3 style="margin-bottom:8px;">➕ إضافة منتج جديد مع صورة</h3>
@@ -190,8 +279,9 @@
       <select id="p-cat">
         <option value="شاشات">شاشات</option>
         <option value="دشات ورسيفرات">دشات ورسيفرات</option>
-        <option value="أجهزة تحكم">أجهزة تحكم</option>
+        <option value="لواقط">لواقط</option>
         <option value="وصلات وملحقات">وصلات وملحقات</option>
+        <option value="أجهزة تحكم">أجهزة تحكم</option>
         <option value="اشتراكات IPTV و beIN">اشتراكات IPTV و beIN</option>
       </select>
       <input type="number" id="p-price" placeholder="السعر بالدولار $" />
@@ -211,7 +301,7 @@
     <h2 style="margin-top:28px;">📡 إدارة اشتراكات IPTV و beIN</h2>
     <div class="form-grid">
       <input type="text" id="sub-name" placeholder="اسم الزبون" />
-      <input type="text" id="sub-phone" placeholder="رقم الواتساب (مثال: 9639...)" />
+      <input type="text" id="sub-phone" placeholder="رقم الموبايل" />
       <select id="sub-type">
         <option value="beIN SPORTS رسمي">beIN SPORTS رسمي</option>
         <option value="سيرفر IPTV سنوي">سيرفر IPTV سنوي</option>
@@ -222,16 +312,8 @@
     <button class="btn btn-primary" onclick="handleAddSub()">➕ تسجيل اشتراك</button>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>الزبون</th><th>النوع</th><th>ينتهي في</th><th>تذكير / حذف</th></tr></thead>
+        <thead><tr><th>الزبون</th><th>النوع</th><th>ينتهي في</th><th>حذف</th></tr></thead>
         <tbody id="admin-subs-body"></tbody>
-      </table>
-    </div>
-
-    <h2 style="margin-top:28px;">🧾 سجل الطلبات الواردة</h2>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>الزبون</th><th>الفرع</th><th>الطلبات</th><th>المجموع</th><th>الحالة</th></tr></thead>
-        <tbody id="admin-orders-body"></tbody>
       </table>
     </div>
   </section>
@@ -243,8 +325,8 @@
       <div><label>اسم المتجر</label><input type="text" id="d-name" /></div>
       <div><label>الوصف الفرعي</label><input type="text" id="d-sub" /></div>
       <div><label>الفروع</label><input type="text" id="d-branches" /></div>
-      <div><label>رقم واتساب 1</label><input type="text" id="d-phone1" /></div>
-      <div><label>رقم واتساب 2</label><input type="text" id="d-phone2" /></div>
+      <div><label>رقم التواصل 1</label><input type="text" id="d-phone1" /></div>
+      <div><label>رقم التواصل 2</label><input type="text" id="d-phone2" /></div>
       <div><label>اللون الأساسي</label><input type="color" id="d-color" style="height:44px; padding:2px;" /></div>
       <div><label>نص البانر الإعلاني</label><input type="text" id="d-banner" /></div>
       <div>
@@ -262,11 +344,11 @@
 
 <!-- شريط السلة العائم -->
 <div class="cart-bar" id="cart-bar">
-  <div><strong id="cart-count">0</strong> منتجات | <strong id="cart-total">0$</strong></div>
-  <button class="btn btn-success" onclick="openCartModal()">🛒 إتمام الطلب واتساب</button>
+  <div><strong id="cart-count">0</strong> منتجات | <strong id="cart-total" style="color:#fde047;">0$</strong></div>
+  <button class="btn btn-success" onclick="openCartModal()">🛒 إتمام الطلب</button>
 </div>
 
-<!-- نافذة تسجيل الدخول الآمنة (Supabase Auth) -->
+<!-- نافذة تسجيل الدخول -->
 <div class="modal-backdrop" id="login-modal">
   <div class="modal">
     <h3>🔐 تسجيل الدخول</h3>
@@ -283,25 +365,34 @@
   </div>
 </div>
 
-<!-- نافذة تأكيد الطلب عبر واتساب -->
+<!-- نافذة تأكيد الطلب -->
 <div class="modal-backdrop" id="cart-modal">
   <div class="modal">
-    <h3>🛒 تأكيد الطلب عبر واتساب</h3>
+    <h3>🛒 تأكيد الطلب داخل التطبيق</h3>
     <div id="cart-items-list" style="margin-bottom:12px; font-size:0.9rem;"></div>
     <div style="display:flex; flex-direction:column; gap:10px;">
       <input type="text" id="order-name" placeholder="اسمك الكريم" />
-      <input type="text" id="order-phone" placeholder="رقم موبايلك" />
+      <input type="text" id="order-phone" placeholder="رقم موبايلك للتواصل" />
       <select id="order-branch">
         <option value="فرع سراقب">فرع سراقب - السوق الرئيسي</option>
         <option value="فرع إدلب">فرع إدلب - دوار المتنبي</option>
       </select>
-      <button class="btn btn-success" style="justify-content:center; padding:12px;" onclick="submitOrder()">📲 إرسال الطلب الآن عبر واتساب</button>
+      <button class="btn btn-success" id="btn-submit-order" style="justify-content:center; padding:12px;" onclick="submitOrder()">✅ إرسال الطلب إلى الإدارة الآن</button>
       <button class="btn btn-danger" style="justify-content:center;" onclick="closeCartModal()">إغلاق</button>
     </div>
   </div>
 </div>
 
-<!-- نافذة التعديل الشامل للمنتج (مع رفع صورة) -->
+<!-- نافذة نجاح الطلب -->
+<div class="modal-backdrop" id="order-success-modal">
+  <div class="modal" style="text-align:center;">
+    <h3 style="color:var(--success); font-size:1.3rem;">✅ تم إرسال طلبك بنجاح!</h3>
+    <p id="order-success-msg" style="margin:12px 0; font-size:0.95rem; line-height:1.6;"></p>
+    <button class="btn btn-primary" style="justify-content:center; width:100%;" onclick="closeOrderSuccess()">حسناً</button>
+  </div>
+</div>
+
+<!-- نافذة تعديل المنتج -->
 <div class="modal-backdrop" id="edit-modal">
   <div class="modal">
     <h3>✏️ تعديل المنتج وصورته</h3>
@@ -312,8 +403,9 @@
     <select id="edit-cat">
       <option value="شاشات">شاشات</option>
       <option value="دشات ورسيفرات">دشات ورسيفرات</option>
-      <option value="أجهزة تحكم">أجهزة تحكم</option>
+      <option value="لواقط">لواقط</option>
       <option value="وصلات وملحقات">وصلات وملحقات</option>
+      <option value="أجهزة تحكم">أجهزة تحكم</option>
       <option value="اشتراكات IPTV و beIN">اشتراكات IPTV و beIN</option>
     </select>
     <label>السعر بالدولار ($)</label>
@@ -339,7 +431,6 @@
   const SUPABASE_KEY = 'sb_publishable_2WVscJ__JnUpK7xg3KkMwg_cm6JGlM0';
   const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-  // إيميل المطور الوحيد المسموح له بدخول لوحة المطور
   const DEV_EMAIL = 'tahrsmaq@gmail.com';
   const STORAGE_BUCKET = 'product-images';
 
@@ -352,10 +443,25 @@
     primary_color: '#0f3d7a', status: 'active', exchange_rate: 150, banner_text: ''
   };
   let allProducts = [];
-  let selectedCat = 'الكل';
+  let selectedGroup = 'الكل';
   let cart = [];
 
+  // ====== الوضع الداكن ======
+  function applyTheme(theme) {
+    document.body.setAttribute('data-theme', theme);
+    const btn = document.getElementById('theme-toggle');
+    if (btn) btn.textContent = theme === 'dark' ? '☀️ فاتح' : '🌙 داكن';
+    localStorage.setItem('kareem_theme', theme);
+  }
+  function toggleTheme() {
+    const current = document.body.getAttribute('data-theme') || 'light';
+    applyTheme(current === 'dark' ? 'light' : 'dark');
+  }
+
   async function initApp() {
+    const savedTheme = localStorage.getItem('kareem_theme') || 'light';
+    applyTheme(savedTheme);
+
     const { data: { session } } = await db.auth.getSession();
     currentUser = session ? session.user : null;
     updateAuthUI();
@@ -395,63 +501,87 @@
     const { data, error } = await db.from('products').select('*').order('id', { ascending: false });
     if (!error && data) {
       allProducts = data;
-      renderCategories();
       renderProducts();
       renderAdminProducts();
     } else {
       document.getElementById('products-container').innerHTML =
-        `<div class="loader" style="color:#dc2626;">تعذر تحميل المنتجات: ${error ? error.message : 'تحقق من الاتصال'}</div>`;
+        `<div class="loader" style="color:#ef4444;">تعذر تحميل المنتجات: ${error ? error.message : 'تحقق من الاتصال'}</div>`;
     }
   }
 
-  function renderCategories() {
-    const cats = ['الكل', ...new Set(allProducts.map(p => p.cat))];
-    document.getElementById('cats-bar').innerHTML = cats.map(c =>
-      `<button class="cat-btn ${c === selectedCat ? 'active' : ''}" onclick="selectCat('${c}')">${c}</button>`
-    ).join('');
+  function selectGroup(group, el) {
+    selectedGroup = group;
+    document.querySelectorAll('.tab-card').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    renderProducts();
   }
 
-  function selectCat(cat) {
-    selectedCat = cat;
-    renderCategories();
-    renderProducts();
+  function matchGroup(p, group) {
+    if (group === 'الكل') return true;
+    const cat = p.cat || '';
+    const name = p.name || '';
+    const isLnb = cat.includes('لواقط') || name.includes('لاقط');
+
+    if (group === 'لواقط') return isLnb;
+    if (group === 'دشات') return (cat.includes('دشات') || cat.includes('رسيفرات')) && !isLnb;
+    if (group === 'شاشات') return cat.includes('شاشات');
+    if (group === 'وصلات') return cat.includes('وصلات') || cat.includes('ملحقات') || cat.includes('قواعد') || cat.includes('محولات');
+    if (group === 'تحكم') return cat.includes('تحكم');
+    if (group === 'اشتراكات') return cat.includes('اشتراك') || cat.includes('IPTV') || cat.includes('beIN');
+    return true;
+  }
+
+  function getCategoryStyle(p) {
+    const cat = p.cat || '';
+    const name = p.name || '';
+    if (cat.includes('شاشات')) return { cls: 'bg-screens', icon: '📺', label: 'شاشة عالية الدقة' };
+    if (cat.includes('لواقط') || name.includes('لاقط')) return { cls: 'bg-lnb', icon: '📶', label: 'لاقط ستالايت' };
+    if (cat.includes('دشات') || cat.includes('رسيفرات')) return { cls: 'bg-dishes', icon: '📡', label: 'ستالايت ورسيفر' };
+    if (cat.includes('وصلات') || cat.includes('ملحقات')) return { cls: 'bg-cables', icon: '🔌', label: 'وصلات وملحقات' };
+    if (cat.includes('تحكم')) return { cls: 'bg-remotes', icon: '🎮', label: 'جهاز تحكم' };
+    if (cat.includes('اشتراك') || cat.includes('IPTV') || cat.includes('beIN')) return { cls: 'bg-subs', icon: '💎', label: 'اشتراك رسمي' };
+    return { cls: 'bg-cables', icon: '📦', label: 'منتج إلكتروني' };
   }
 
   function renderProducts() {
     const q = document.getElementById('search-input').value.trim().toLowerCase();
     const rate = Number(appSettings.exchange_rate) || 150;
     const list = allProducts.filter(p =>
-      (selectedCat === 'الكل' || p.cat === selectedCat) &&
+      matchGroup(p, selectedGroup) &&
       (p.name.toLowerCase().includes(q) || (p.description || '').toLowerCase().includes(q))
     );
 
     const container = document.getElementById('products-container');
     if (!list.length) {
-      container.innerHTML = '<div class="loader">لا توجد منتجات مطابقة لبحثك.</div>';
+      container.innerHTML = '<div class="loader">لا توجد منتجات في هذه القائمة حالياً.</div>';
       return;
     }
 
     container.innerHTML = list.map(p => {
       const inStock = p.in_stock !== false;
-      const imgTag = p.image_url
+      const st = getCategoryStyle(p);
+      const mediaContent = p.image_url
         ? `<img src="${p.image_url}" alt="${p.name}" class="card-img" loading="lazy" />`
-        : `<div class="card-img">📷 لا توجد صورة</div>`;
+        : `<div class="card-placeholder ${st.cls}"><span class="big-icon">${st.icon}</span><span>${st.label}</span></div>`;
+
       return `
       <div class="card">
-        ${imgTag}
+        <div class="card-media">
+          ${mediaContent}
+          <span class="floating-badge">${p.cat}</span>
+          ${!inStock ? '<span class="floating-out">نفذت الكمية</span>' : ''}
+        </div>
         <div class="card-body">
           <div>
-            <span class="badge">${p.cat}</span>
-            ${!inStock ? '<span class="badge badge-out">نفذت الكمية</span>' : ''}
             <h3>${p.name}</h3>
-            <p class="desc">${p.description || ''}</p>
+            <p class="desc">${p.description || 'ضمان وجودة من مركز كريم للإلكترونيات'}</p>
           </div>
           <div>
-            <div class="price-box">
+            <div class="price-row">
               <div class="price-usd">${p.price} $</div>
               <div class="price-syp">≈ ${(p.price * rate).toLocaleString()} ل.س</div>
             </div>
-            <button class="btn btn-primary" style="width:100%; justify-content:center;" ${!inStock ? 'disabled' : ''} onclick="addToCart(${p.id})">
+            <button class="btn btn-primary" style="width:100%; justify-content:center; padding:11px;" ${!inStock ? 'disabled' : ''} onclick="addToCart(${p.id})">
               ${inStock ? '🛒 أضف إلى السلة' : 'غير متوفر حالياً'}
             </button>
           </div>
@@ -460,7 +590,7 @@
     }).join('');
   }
 
-  // ====== المصادقة والصلاحيات (Supabase Auth) ======
+  // ====== المصادقة والصلاحيات ======
   function switchView(view) {
     document.getElementById('view-store').style.display = view === 'store' ? 'block' : 'none';
     document.getElementById('view-admin').classList.toggle('active', view === 'admin');
@@ -532,7 +662,7 @@
     switchView('store');
   }
 
-  // ====== رفع الصور إلى Supabase Storage ======
+  // ====== رفع الصور ======
   async function uploadImageFile(file) {
     if (!file) return null;
     const ext = file.name.split('.').pop();
@@ -567,7 +697,7 @@
     const list = document.getElementById('cart-items-list');
     const total = cart.reduce((sum, i) => sum + Number(i.price), 0);
     list.innerHTML = cart.map((item, idx) =>
-      `<div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid #eee;">
+      `<div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid var(--border);">
         <span>${item.name} (${item.price}$)</span>
         <button class="btn btn-danger" style="padding:2px 8px; font-size:0.75rem;" onclick="removeFromCart(${idx})">حذف</button>
       </div>`
@@ -589,23 +719,41 @@
     const name = document.getElementById('order-name').value.trim();
     const phone = document.getElementById('order-phone').value.trim();
     const branch = document.getElementById('order-branch').value;
+    const btn = document.getElementById('btn-submit-order');
+
     if (!name || !phone) { alert('يرجى إدخال الاسم ورقم الموبايل'); return; }
 
-    const itemsText = cart.map(i => `- ${i.name} (${i.price}$)`).join('\n');
+    btn.disabled = true; btn.textContent = 'جاري إرسال الطلب...';
     const total = cart.reduce((sum, i) => sum + Number(i.price), 0);
 
-    await db.from('orders').insert([{
-      customer_name: name, customer_phone: phone, branch,
-      items: cart.map(i => i.name).join('، '), total_usd: total
+    const { error } = await db.from('orders').insert([{
+      customer_name: name,
+      customer_phone: phone,
+      branch,
+      items: cart.map(i => `${i.name} (${i.price}$)`).join('، '),
+      total_usd: total,
+      status: 'جديد'
     }]);
 
-    const targetPhone = branch.includes('إدلب') ? (appSettings.phone2 || appSettings.phone1) : appSettings.phone1;
-    const msg = `مرحباً ${appSettings.store_name}%0Aطلب جديد من: ${name}%0Aرقم التواصل: ${phone}%0Aالفرع: ${branch}%0A%0Aالمنتجات:%0A${encodeURIComponent(itemsText)}%0A%0Aالإجمالي: ${total}$`;
-    window.open(`https://wa.me/${targetPhone}?text=${msg}`, '_blank');
+    btn.disabled = false; btn.textContent = '✅ إرسال الطلب إلى الإدارة الآن';
 
+    if (error) {
+      alert('حدث خطأ أثناء إرسال الطلب: ' + error.message);
+      return;
+    }
+
+    document.getElementById('order-success-msg').innerHTML =
+      `شكراً لك <strong>${name}</strong>، وصل طلبك لإدارة <strong>${branch}</strong> بقيمة <strong>${total}$</strong>.<br>سيتم التواصل معك على الرقم <strong>${phone}</strong> لتأكيد التسليم.`;
     cart = [];
     updateCartBar();
+    document.getElementById('order-name').value = '';
+    document.getElementById('order-phone').value = '';
     closeCartModal();
+    document.getElementById('order-success-modal').classList.add('open');
+  }
+
+  function closeOrderSuccess() {
+    document.getElementById('order-success-modal').classList.remove('open');
   }
 
   // ====== لوحة الإدارة ======
@@ -716,7 +864,6 @@
     await loadProducts();
   }
 
-  // ====== اشتراكات IPTV و beIN ======
   async function loadSubs() {
     const { data } = await db.from('subscriptions').select('*').order('expiry_date', { ascending: true });
     const today = new Date();
@@ -724,16 +871,12 @@
       const exp = new Date(s.expiry_date);
       const diffDays = Math.ceil((exp - today) / (1000 * 60 * 60 * 24));
       const isSoon = diffDays <= 3;
-      const remindMsg = encodeURIComponent(`مرحباً ${s.customer_name}، نود تذكيرك بأن اشتراكك (${s.sub_type}) في مركز كريم سينتهي بتاريخ ${s.expiry_date}.`);
       return `
         <tr class="${isSoon ? 'expiring-soon' : ''}">
-          <td>${s.customer_name}</td>
+          <td>${s.customer_name}<br><small>${s.customer_phone}</small></td>
           <td>${s.sub_type}</td>
           <td>${s.expiry_date} ${isSoon ? '(قريب الانتهاء!)' : ''}</td>
-          <td style="display:flex; gap:6px;">
-            <a class="btn btn-success" target="_blank" href="https://wa.me/${s.customer_phone}?text=${remindMsg}">تذكير</a>
-            <button class="btn btn-danger" onclick="deleteSub(${s.id})">حذف</button>
-          </td>
+          <td><button class="btn btn-danger" onclick="deleteSub(${s.id})">حذف</button></td>
         </tr>`;
     }).join('');
   }
@@ -759,13 +902,23 @@
     const { data } = await db.from('orders').select('*').order('id', { ascending: false });
     document.getElementById('admin-orders-body').innerHTML = (data || []).map(o => `
       <tr>
-        <td>${o.customer_name}<br><small>${o.customer_phone}</small></td>
+        <td><strong>#${o.id}</strong> - ${o.customer_name}<br><small>${o.customer_phone}</small></td>
         <td>${o.branch}</td>
         <td>${o.items}</td>
-        <td>${o.total_usd}$</td>
-        <td>${o.status}</td>
+        <td><strong>${o.total_usd}$</strong></td>
+        <td>
+          <select onchange="updateOrderStatus(${o.id}, this.value)" style="min-width:110px;">
+            <option value="جديد" ${o.status === 'جديد' ? 'selected' : ''}>🟡 جديد</option>
+            <option value="قيد التوصيل" ${o.status === 'قيد التوصيل' ? 'selected' : ''}>🔵 قيد التوصيل</option>
+            <option value="مكتمل" ${o.status === 'مكتمل' ? 'selected' : ''}>🟢 مكتمل</option>
+          </select>
+        </td>
       </tr>
     `).join('');
+  }
+
+  async function updateOrderStatus(id, status) {
+    await db.from('orders').update({ status }).eq('id', id);
   }
 
   async function handleSaveDevSettings() {
