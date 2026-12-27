@@ -38,6 +38,7 @@
     .btn {
       border: none; padding: 8px 14px; border-radius: 10px; cursor: pointer;
       font-weight: 700; font-size: 0.85rem; transition: 0.2s; display: inline-flex; align-items: center; gap: 6px;
+      text-decoration: none;
     }
     .btn:active { transform: scale(0.97); }
     .btn-light { background: rgba(255,255,255,0.18); color: #fff; }
@@ -129,7 +130,7 @@
       z-index: 9999; align-items: center; justify-content: center; text-align: center; padding: 24px;
     }
     #suspended-screen.show { display: flex; }
-    .loader { text-align: center; padding: 40px; font-weight: 700; color: var(--muted); }
+    .loader { text-align: center; padding: 40px; font-weight: 700; color: var(--muted); grid-column: 1 / -1; }
   </style>
 </head>
 <body>
@@ -326,7 +327,6 @@
       document.getElementById('ui-branches').textContent = appSettings.branches || '';
       document.getElementById('ui-banner').textContent = appSettings.banner_text || 'أهلاً بكم في مركز كريم للدشات والإلكترونيات';
 
-      // تعبئة حقول المطور والإدارة
       document.getElementById('admin-rate').value = appSettings.exchange_rate || 15000;
       document.getElementById('d-name').value = appSettings.store_name || '';
       document.getElementById('d-sub').value = appSettings.store_sub || '';
@@ -336,6 +336,8 @@
       document.getElementById('d-color').value = appSettings.primary_color || '#0f3d7a';
       document.getElementById('d-banner').value = appSettings.banner_text || '';
       document.getElementById('d-status').value = appSettings.status || 'active';
+    } else if (error) {
+      console.error('خطأ في جلب الإعدادات:', error);
     }
   }
 
@@ -346,6 +348,10 @@
       renderCategories();
       renderProducts();
       renderAdminProducts();
+    } else {
+      console.error('خطأ في جلب المنتجات:', error);
+      document.getElementById('products-container').innerHTML =
+        `<div class="loader" style="color:#dc2626;">تعذر تحميل المنتجات: ${error ? error.message : 'تحقق من مفتاح API وصلاحيات RLS'}</div>`;
     }
   }
 
@@ -443,13 +449,11 @@
     const itemsText = cart.map(i => `- ${i.name} (${i.price}$)`).join('\n');
     const total = cart.reduce((sum, i) => sum + Number(i.price), 0);
 
-    // حفظ الطلب في Supabase
     await db.from('orders').insert([{
       customer_name: name, customer_phone: phone, branch,
       items: cart.map(i => i.name).join('، '), total_usd: total
     }]);
 
-    // تجهيز رسالة واتساب
     const targetPhone = branch.includes('إدلب') ? (appSettings.phone2 || appSettings.phone1) : appSettings.phone1;
     const msg = `مرحباً ${appSettings.store_name}%0Aطلب جديد من: ${name}%0Aرقم التواصل: ${phone}%0Aالفرع: ${branch}%0A%0Aالمنتجات:%0A${encodeURIComponent(itemsText)}%0A%0Aالإجمالي: ${total}$`;
     window.open(`https://wa.me/${targetPhone}?text=${msg}`, '_blank');
@@ -473,7 +477,7 @@
     else if (pass !== null) alert('كلمة المرور غير صحيحة');
   }
 
-  // ====== لوحة الإدارة (المنتجات + سعر الصرف) ======
+  // ====== لوحة الإدارة ======
   async function saveExchangeRate() {
     const rate = Number(document.getElementById('admin-rate').value);
     const { error } = await db.from('settings').update({ exchange_rate: rate }).eq('id', 1);
