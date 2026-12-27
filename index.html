@@ -21,20 +21,14 @@
     * { box-sizing: border-box; font-family: 'Cairo', sans-serif; margin: 0; padding: 0; }
     body { background: var(--bg); color: var(--text); padding-bottom: 90px; }
 
-    /* Header */
     header {
-      background: var(--primary);
-      color: #fff;
-      padding: 16px 20px;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+      background: var(--primary); color: #fff; padding: 16px 20px;
+      position: sticky; top: 0; z-index: 100; box-shadow: 0 4px 12px rgba(0,0,0,0.12);
     }
     .header-top { display: flex; justify-content: space-between; align-items: center; max-width: 1100px; margin: auto; flex-wrap: wrap; gap: 10px; }
     .brand h1 { font-size: 1.35rem; font-weight: 800; }
     .brand p { font-size: 0.82rem; opacity: 0.9; }
-    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .btn {
       border: none; padding: 8px 14px; border-radius: 10px; cursor: pointer;
       font-weight: 700; font-size: 0.85rem; transition: 0.2s; display: inline-flex; align-items: center; gap: 6px;
@@ -47,8 +41,8 @@
     .btn-success { background: var(--success); color: #fff; }
     .btn-danger { background: var(--danger); color: #fff; }
     .btn-warning { background: var(--warning); color: #fff; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-    /* Banner */
     .banner {
       background: #0b2c59; color: #fde047; font-size: 0.88rem; font-weight: 700;
       padding: 8px 16px; text-align: center;
@@ -56,7 +50,6 @@
 
     .container { max-width: 1100px; margin: 18px auto; padding: 0 14px; }
 
-    /* Search & Categories */
     .controls { display: flex; flex-direction: column; gap: 12px; margin-bottom: 18px; }
     .search-box {
       width: 100%; padding: 12px 16px; border: 1.5px solid #cbd5e1; border-radius: 12px;
@@ -70,20 +63,26 @@
     }
     .cat-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-    /* Products Grid */
+    /* Products Grid with Images */
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
     .card {
-      background: var(--card); border-radius: var(--radius); padding: 16px;
+      background: var(--card); border-radius: var(--radius); overflow: hidden;
       box-shadow: 0 2px 10px rgba(0,0,0,0.05); display: flex; flex-direction: column; justify-content: space-between;
       border: 1px solid #e2e8f0;
     }
+    .card-img {
+      width: 100%; height: 180px; object-fit: cover; background: #f1f5f9;
+      display: flex; align-items: center; justify-content: center; color: #94a3b8; font-size: 0.85rem; font-weight: 700;
+    }
+    .card-body { padding: 14px; display: flex; flex-direction: column; flex: 1; justify-content: space-between; }
     .badge {
       display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 3px 9px;
-      border-radius: 99px; background: #e0ecff; color: var(--primary); margin-bottom: 8px; width: fit-content;
+      border-radius: 99px; background: #e0ecff; color: var(--primary); margin-bottom: 6px; width: fit-content;
     }
-    .card h3 { font-size: 1.02rem; margin-bottom: 6px; color: #0f172a; }
-    .card p.desc { font-size: 0.83rem; color: var(--muted); margin-bottom: 12px; line-height: 1.5; }
-    .price-box { margin-bottom: 12px; }
+    .badge-out { background: #fee2e2; color: #991b1b; }
+    .card h3 { font-size: 1rem; margin-bottom: 6px; color: #0f172a; }
+    .card p.desc { font-size: 0.82rem; color: var(--muted); margin-bottom: 12px; line-height: 1.5; }
+    .price-box { margin-bottom: 10px; }
     .price-usd { font-size: 1.25rem; font-weight: 800; color: var(--primary); }
     .price-syp { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
 
@@ -98,9 +97,10 @@
     input:focus, select:focus, textarea:focus { border-color: var(--primary); }
 
     table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.85rem; }
-    th, td { border-bottom: 1px solid #e2e8f0; padding: 10px 8px; text-align: right; }
+    th, td { border-bottom: 1px solid #e2e8f0; padding: 10px 8px; text-align: right; vertical-align: middle; }
     th { background: #f8fafc; font-weight: 800; color: #334155; }
     .table-wrap { overflow-x: auto; }
+    .thumb { width: 46px; height: 46px; object-fit: cover; border-radius: 8px; background: #f1f5f9; }
     .expiring-soon { background: #fee2e2; color: #991b1b; font-weight: 700; }
 
     /* Floating Cart */
@@ -119,10 +119,11 @@
     }
     .modal-backdrop.open { display: flex; }
     .modal {
-      background: #fff; width: 100%; max-width: 440px; border-radius: 16px; padding: 20px;
-      max-height: 90vh; overflow-y: auto;
+      background: #fff; width: 100%; max-width: 460px; border-radius: 16px; padding: 20px;
+      max-height: 92vh; overflow-y: auto;
     }
     .modal h3 { margin-bottom: 12px; color: var(--primary); }
+    .modal label { font-size: 0.82rem; font-weight: 700; color: #334155; display: block; margin-top: 8px; margin-bottom: 3px; }
 
     /* Kill Switch Screen */
     #suspended-screen {
@@ -135,7 +136,6 @@
 </head>
 <body>
 
-<!-- شاشة إيقاف المتجر (Kill Switch) -->
 <div id="suspended-screen">
   <div>
     <h1 style="font-size:2rem; color:#ef4444; margin-bottom:12px;">⚠️ التطبيق متوقف مؤقتاً</h1>
@@ -144,7 +144,6 @@
   </div>
 </div>
 
-<!-- Header -->
 <header>
   <div class="header-top">
     <div class="brand">
@@ -155,6 +154,7 @@
       <button class="btn btn-light" onclick="switchView('store')">🛍️ المتجر</button>
       <button class="btn btn-light" onclick="openProtected('admin')">⚙️ الإدارة</button>
       <button class="btn btn-light" onclick="openProtected('dev')">💻 المطور</button>
+      <button class="btn btn-danger" id="btn-logout" style="display:none;" onclick="handleLogout()">🚪 خروج</button>
     </div>
   </div>
 </header>
@@ -165,7 +165,7 @@
   <!-- 1. واجهة المتجر للزبائن -->
   <section id="view-store">
     <div class="controls">
-      <input type="text" id="search-input" class="search-box" placeholder="🔍 ابحث عن شاشة، مكيف، رسيفر، اشتراك beIN أو IPTV..." oninput="renderProducts()" />
+      <input type="text" id="search-input" class="search-box" placeholder="🔍 ابحث عن شاشة، رسيفر، لاقط، تحكم، وصلة..." oninput="renderProducts()" />
       <div class="cats" id="cats-bar"></div>
     </div>
     <div id="products-container" class="grid">
@@ -174,42 +174,40 @@
     <p id="ui-branches" style="text-align:center; margin-top:28px; font-size:0.88rem; color:var(--muted); font-weight:700;"></p>
   </section>
 
-  <!-- 2. لوحة الإدارة (Admin Panel) -->
+  <!-- 2. لوحة الإدارة -->
   <section id="view-admin" class="panel">
     <h2>⚙️ لوحة إدارة المحل (مركز كريم)</h2>
 
-    <!-- تحديث سعر الصرف -->
     <div style="background:#f8fafc; padding:12px; border-radius:12px; margin-bottom:16px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
       <strong>💵 سعر صرف الدولار (ل.س):</strong>
       <input type="number" id="admin-rate" style="width:140px;" />
       <button class="btn btn-primary" onclick="saveExchangeRate()">تحديث الأسعار فوراً</button>
     </div>
 
-    <!-- إضافة منتج جديد -->
-    <h3 style="margin-bottom:8px;">➕ إضافة منتج جديد</h3>
+    <h3 style="margin-bottom:8px;">➕ إضافة منتج جديد مع صورة</h3>
     <div class="form-grid">
       <input type="text" id="p-name" placeholder="اسم المنتج" />
       <select id="p-cat">
         <option value="شاشات">شاشات</option>
-        <option value="مكيفات">مكيفات</option>
         <option value="دشات ورسيفرات">دشات ورسيفرات</option>
-        <option value="اشتراكات IPTV و beIN">اشتراكات IPTV و beIN</option>
         <option value="أجهزة تحكم">أجهزة تحكم</option>
+        <option value="وصلات وملحقات">وصلات وملحقات</option>
+        <option value="اشتراكات IPTV و beIN">اشتراكات IPTV و beIN</option>
       </select>
       <input type="number" id="p-price" placeholder="السعر بالدولار $" />
       <input type="text" id="p-desc" placeholder="وصف مختصر / كفالة" />
+      <input type="file" id="p-file" accept="image/*" />
     </div>
-    <button class="btn btn-success" onclick="handleAddProduct()">💾 حفظ المنتج بالقاعدة</button>
+    <button class="btn btn-success" id="btn-add-prod" onclick="handleAddProduct()">💾 حفظ المنتج ورفع الصورة</button>
 
-    <h3 style="margin-top:22px;">📦 قائمة المنتجات الحالية</h3>
+    <h3 style="margin-top:22px;">📦 قائمة المنتجات الحالية (مع التعديل والصور)</h3>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>المنتج</th><th>القسم</th><th>السعر ($)</th><th>إجراء</th></tr></thead>
+        <thead><tr><th>الصورة</th><th>المنتج</th><th>القسم</th><th>السعر ($)</th><th>الحالة</th><th>إجراء</th></tr></thead>
         <tbody id="admin-products-body"></tbody>
       </table>
     </div>
 
-    <!-- إدارة اشتراكات IPTV و beIN -->
     <h2 style="margin-top:28px;">📡 إدارة اشتراكات IPTV و beIN</h2>
     <div class="form-grid">
       <input type="text" id="sub-name" placeholder="اسم الزبون" />
@@ -229,7 +227,6 @@
       </table>
     </div>
 
-    <!-- سجل الطلبات -->
     <h2 style="margin-top:28px;">🧾 سجل الطلبات الواردة</h2>
     <div class="table-wrap">
       <table>
@@ -239,7 +236,7 @@
     </div>
   </section>
 
-  <!-- 3. لوحة المطور (Developer Panel) -->
+  <!-- 3. لوحة المطور -->
   <section id="view-dev" class="panel">
     <h2>💻 لوحة المطور (Abod-Dev)</h2>
     <div class="form-grid">
@@ -265,10 +262,25 @@
 
 <!-- شريط السلة العائم -->
 <div class="cart-bar" id="cart-bar">
-  <div>
-    <strong id="cart-count">0</strong> منتجات | <strong id="cart-total">0$</strong>
-  </div>
+  <div><strong id="cart-count">0</strong> منتجات | <strong id="cart-total">0$</strong></div>
   <button class="btn btn-success" onclick="openCartModal()">🛒 إتمام الطلب واتساب</button>
+</div>
+
+<!-- نافذة تسجيل الدخول الآمنة (Supabase Auth) -->
+<div class="modal-backdrop" id="login-modal">
+  <div class="modal">
+    <h3>🔐 تسجيل الدخول</h3>
+    <p id="login-hint" style="font-size:0.84rem; color:var(--muted); margin-bottom:10px;"></p>
+    <label>البريد الإلكتروني</label>
+    <input type="email" id="login-email" placeholder="example@gmail.com" dir="ltr" />
+    <label>كلمة المرور</label>
+    <input type="password" id="login-password" placeholder="••••••••" dir="ltr" />
+    <p id="login-error" style="color:var(--danger); font-size:0.82rem; font-weight:700; margin-top:8px; display:none;"></p>
+    <div style="display:flex; gap:8px; margin-top:14px;">
+      <button class="btn btn-primary" id="btn-login-submit" style="flex:1; justify-content:center;" onclick="handleLogin()">دخول</button>
+      <button class="btn btn-danger" onclick="closeLoginModal()">إلغاء</button>
+    </div>
+  </div>
 </div>
 
 <!-- نافذة تأكيد الطلب عبر واتساب -->
@@ -289,45 +301,85 @@
   </div>
 </div>
 
+<!-- نافذة التعديل الشامل للمنتج (مع رفع صورة) -->
+<div class="modal-backdrop" id="edit-modal">
+  <div class="modal">
+    <h3>✏️ تعديل المنتج وصورته</h3>
+    <input type="hidden" id="edit-id" />
+    <label>اسم المنتج</label>
+    <input type="text" id="edit-name" />
+    <label>القسم</label>
+    <select id="edit-cat">
+      <option value="شاشات">شاشات</option>
+      <option value="دشات ورسيفرات">دشات ورسيفرات</option>
+      <option value="أجهزة تحكم">أجهزة تحكم</option>
+      <option value="وصلات وملحقات">وصلات وملحقات</option>
+      <option value="اشتراكات IPTV و beIN">اشتراكات IPTV و beIN</option>
+    </select>
+    <label>السعر بالدولار ($)</label>
+    <input type="number" id="edit-price" />
+    <label>الوصف</label>
+    <textarea id="edit-desc" rows="2"></textarea>
+    <label>حالة التوفر</label>
+    <select id="edit-stock">
+      <option value="true">🟢 متوفر في المحل</option>
+      <option value="false">🔴 نفذت الكمية</option>
+    </select>
+    <label>اختر صورة جديدة للمنتج (اختياري)</label>
+    <input type="file" id="edit-file" accept="image/*" />
+    <div style="display:flex; gap:8px; margin-top:14px;">
+      <button class="btn btn-success" id="btn-save-edit" style="flex:1; justify-content:center;" onclick="saveEditProduct()">💾 حفظ التعديلات</button>
+      <button class="btn btn-danger" onclick="closeEditModal()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
 <script>
-  // ====== إعدادات الاتصال بـ Supabase ======
   const SUPABASE_URL = 'https://ukvpxcybfgigvehhyzzn.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_2WVscJ__JnUpK7xg3KkMwg_cm6JGlM0';
   const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-  const ADMIN_PASS = 'Abod2006';
+  // إيميل المطور الوحيد المسموح له بدخول لوحة المطور
+  const DEV_EMAIL = 'tahrsmaq@gmail.com';
+  const STORAGE_BUCKET = 'product-images';
+
+  let currentUser = null;
+  let pendingView = null;
 
   let appSettings = {
     store_name: 'مركز كريم للدشات والإلكترونيات',
     store_sub: '', branches: '', phone1: '963959354628', phone2: '963959620449',
-    primary_color: '#0f3d7a', status: 'active', exchange_rate: 15000, banner_text: ''
+    primary_color: '#0f3d7a', status: 'active', exchange_rate: 150, banner_text: ''
   };
   let allProducts = [];
   let selectedCat = 'الكل';
   let cart = [];
 
-  // ====== التشغيل الأولي ======
   async function initApp() {
+    const { data: { session } } = await db.auth.getSession();
+    currentUser = session ? session.user : null;
+    updateAuthUI();
     await loadSettings();
     await loadProducts();
+  }
+
+  function updateAuthUI() {
+    document.getElementById('btn-logout').style.display = currentUser ? 'inline-flex' : 'none';
   }
 
   async function loadSettings() {
     const { data, error } = await db.from('settings').select('*').eq('id', 1).single();
     if (!error && data) {
       appSettings = { ...appSettings, ...data };
-      if (appSettings.status === 'suspended') {
-        document.getElementById('suspended-screen').classList.add('show');
-      } else {
-        document.getElementById('suspended-screen').classList.remove('show');
-      }
+      const isDev = currentUser && currentUser.email.toLowerCase() === DEV_EMAIL.toLowerCase();
+      document.getElementById('suspended-screen').classList.toggle('show', appSettings.status === 'suspended' && !isDev);
       document.documentElement.style.setProperty('--primary', appSettings.primary_color || '#0f3d7a');
       document.getElementById('ui-store-name').textContent = appSettings.store_name;
       document.getElementById('ui-store-sub').textContent = appSettings.store_sub || '';
       document.getElementById('ui-branches').textContent = appSettings.branches || '';
       document.getElementById('ui-banner').textContent = appSettings.banner_text || 'أهلاً بكم في مركز كريم للدشات والإلكترونيات';
 
-      document.getElementById('admin-rate').value = appSettings.exchange_rate || 15000;
+      document.getElementById('admin-rate').value = appSettings.exchange_rate || 150;
       document.getElementById('d-name').value = appSettings.store_name || '';
       document.getElementById('d-sub').value = appSettings.store_sub || '';
       document.getElementById('d-branches').value = appSettings.branches || '';
@@ -336,8 +388,6 @@
       document.getElementById('d-color').value = appSettings.primary_color || '#0f3d7a';
       document.getElementById('d-banner').value = appSettings.banner_text || '';
       document.getElementById('d-status').value = appSettings.status || 'active';
-    } else if (error) {
-      console.error('خطأ في جلب الإعدادات:', error);
     }
   }
 
@@ -349,16 +399,14 @@
       renderProducts();
       renderAdminProducts();
     } else {
-      console.error('خطأ في جلب المنتجات:', error);
       document.getElementById('products-container').innerHTML =
-        `<div class="loader" style="color:#dc2626;">تعذر تحميل المنتجات: ${error ? error.message : 'تحقق من مفتاح API وصلاحيات RLS'}</div>`;
+        `<div class="loader" style="color:#dc2626;">تعذر تحميل المنتجات: ${error ? error.message : 'تحقق من الاتصال'}</div>`;
     }
   }
 
   function renderCategories() {
     const cats = ['الكل', ...new Set(allProducts.map(p => p.cat))];
-    const bar = document.getElementById('cats-bar');
-    bar.innerHTML = cats.map(c =>
+    document.getElementById('cats-bar').innerHTML = cats.map(c =>
       `<button class="cat-btn ${c === selectedCat ? 'active' : ''}" onclick="selectCat('${c}')">${c}</button>`
     ).join('');
   }
@@ -371,7 +419,7 @@
 
   function renderProducts() {
     const q = document.getElementById('search-input').value.trim().toLowerCase();
-    const rate = Number(appSettings.exchange_rate) || 15000;
+    const rate = Number(appSettings.exchange_rate) || 150;
     const list = allProducts.filter(p =>
       (selectedCat === 'الكل' || p.cat === selectedCat) &&
       (p.name.toLowerCase().includes(q) || (p.description || '').toLowerCase().includes(q))
@@ -383,25 +431,122 @@
       return;
     }
 
-    container.innerHTML = list.map(p => `
+    container.innerHTML = list.map(p => {
+      const inStock = p.in_stock !== false;
+      const imgTag = p.image_url
+        ? `<img src="${p.image_url}" alt="${p.name}" class="card-img" loading="lazy" />`
+        : `<div class="card-img">📷 لا توجد صورة</div>`;
+      return `
       <div class="card">
-        <div>
-          <span class="badge">${p.cat}</span>
-          <h3>${p.name}</h3>
-          <p class="desc">${p.description || ''}</p>
-        </div>
-        <div>
-          <div class="price-box">
-            <div class="price-usd">${p.price} $</div>
-            <div class="price-syp">≈ ${(p.price * rate).toLocaleString()} ل.س</div>
+        ${imgTag}
+        <div class="card-body">
+          <div>
+            <span class="badge">${p.cat}</span>
+            ${!inStock ? '<span class="badge badge-out">نفذت الكمية</span>' : ''}
+            <h3>${p.name}</h3>
+            <p class="desc">${p.description || ''}</p>
           </div>
-          <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="addToCart(${p.id})">🛒 أضف إلى السلة</button>
+          <div>
+            <div class="price-box">
+              <div class="price-usd">${p.price} $</div>
+              <div class="price-syp">≈ ${(p.price * rate).toLocaleString()} ل.س</div>
+            </div>
+            <button class="btn btn-primary" style="width:100%; justify-content:center;" ${!inStock ? 'disabled' : ''} onclick="addToCart(${p.id})">
+              ${inStock ? '🛒 أضف إلى السلة' : 'غير متوفر حالياً'}
+            </button>
+          </div>
         </div>
-      </div>
-    `).join('');
+      </div>`;
+    }).join('');
   }
 
-  // ====== السلة والطلب عبر واتساب ======
+  // ====== المصادقة والصلاحيات (Supabase Auth) ======
+  function switchView(view) {
+    document.getElementById('view-store').style.display = view === 'store' ? 'block' : 'none';
+    document.getElementById('view-admin').classList.toggle('active', view === 'admin');
+    document.getElementById('view-dev').classList.toggle('active', view === 'dev');
+    if (view === 'admin') { loadSubs(); loadOrders(); }
+  }
+
+  function openProtected(view) {
+    if (currentUser) {
+      if (view === 'dev' && currentUser.email.toLowerCase() !== DEV_EMAIL.toLowerCase()) {
+        alert('⛔ هذه اللوحة مخصصة للمطور (Abod-Dev) فقط!');
+        return;
+      }
+      switchView(view);
+      return;
+    }
+    pendingView = view;
+    document.getElementById('login-error').style.display = 'none';
+    document.getElementById('login-hint').textContent = view === 'dev'
+      ? 'تسجيل دخول المطور (Abod-Dev)'
+      : 'تسجيل دخول إدارة مركز كريم';
+    document.getElementById('login-modal').classList.add('open');
+  }
+
+  function closeLoginModal() {
+    document.getElementById('login-modal').classList.remove('open');
+    pendingView = null;
+  }
+
+  async function handleLogin() {
+    const email = document.getElementById('login-email').value.trim();
+    const password = document.getElementById('login-password').value;
+    const errEl = document.getElementById('login-error');
+    const btn = document.getElementById('btn-login-submit');
+
+    if (!email || !password) {
+      errEl.textContent = 'يرجى إدخال البريد الإلكتروني وكلمة المرور';
+      errEl.style.display = 'block';
+      return;
+    }
+
+    btn.disabled = true; btn.textContent = 'جاري التحقق...';
+    const { data, error } = await db.auth.signInWithPassword({ email, password });
+    btn.disabled = false; btn.textContent = 'دخول';
+
+    if (error) {
+      errEl.textContent = 'بيانات الدخول غير صحيحة';
+      errEl.style.display = 'block';
+      return;
+    }
+
+    currentUser = data.user;
+    updateAuthUI();
+    const target = pendingView || 'admin';
+    closeLoginModal();
+
+    if (target === 'dev' && currentUser.email.toLowerCase() !== DEV_EMAIL.toLowerCase()) {
+      alert('⛔ تم تسجيل دخولك كإدارة، لكن لوحة المطور خاصة بـ Abod-Dev فقط.');
+      switchView('admin');
+      return;
+    }
+    switchView(target);
+  }
+
+  async function handleLogout() {
+    await db.auth.signOut();
+    currentUser = null;
+    updateAuthUI();
+    switchView('store');
+  }
+
+  // ====== رفع الصور إلى Supabase Storage ======
+  async function uploadImageFile(file) {
+    if (!file) return null;
+    const ext = file.name.split('.').pop();
+    const fileName = `${Date.now()}_${Math.random().toString(36).substring(2, 8)}.${ext}`;
+    const { error } = await db.storage.from(STORAGE_BUCKET).upload(fileName, file);
+    if (error) {
+      alert('فشل رفع الصورة: ' + error.message);
+      return null;
+    }
+    const { data } = db.storage.from(STORAGE_BUCKET).getPublicUrl(fileName);
+    return data.publicUrl;
+  }
+
+  // ====== السلة والطلب ======
   function addToCart(id) {
     const prod = allProducts.find(p => p.id === id);
     if (!prod) return;
@@ -463,20 +608,6 @@
     closeCartModal();
   }
 
-  // ====== التنقل والصلاحيات ======
-  function switchView(view) {
-    document.getElementById('view-store').style.display = view === 'store' ? 'block' : 'none';
-    document.getElementById('view-admin').classList.toggle('active', view === 'admin');
-    document.getElementById('view-dev').classList.toggle('active', view === 'dev');
-    if (view === 'admin') { loadSubs(); loadOrders(); }
-  }
-
-  function openProtected(view) {
-    const pass = prompt('أدخل كلمة مرور الإدارة:');
-    if (pass === ADMIN_PASS) switchView(view);
-    else if (pass !== null) alert('كلمة المرور غير صحيحة');
-  }
-
   // ====== لوحة الإدارة ======
   async function saveExchangeRate() {
     const rate = Number(document.getElementById('admin-rate').value);
@@ -488,35 +619,101 @@
   }
 
   async function handleAddProduct() {
+    const btn = document.getElementById('btn-add-prod');
     const name = document.getElementById('p-name').value.trim();
     const cat = document.getElementById('p-cat').value;
     const price = Number(document.getElementById('p-price').value);
     const description = document.getElementById('p-desc').value.trim();
-    if (!name || !price) return alert('يرجى إدخال اسم المنتج والسعر');
+    const file = document.getElementById('p-file').files[0];
 
-    const { error } = await db.from('products').insert([{ name, cat, price, description, available: true }]);
+    if (!name || !price) return alert('يرجى إدخال اسم المنتج والسعر');
+    btn.disabled = true; btn.textContent = 'جاري الحفظ...';
+
+    let image_url = null;
+    if (file) image_url = await uploadImageFile(file);
+
+    const { error } = await db.from('products').insert([{
+      name, cat, price, description, available: true, in_stock: true, image_url
+    }]);
+
+    btn.disabled = false; btn.textContent = '💾 حفظ المنتج ورفع الصورة';
     if (error) return alert('خطأ في الحفظ: ' + error.message);
 
     document.getElementById('p-name').value = '';
     document.getElementById('p-price').value = '';
     document.getElementById('p-desc').value = '';
+    document.getElementById('p-file').value = '';
     await loadProducts();
-    alert('تمت إضافة المنتج وحفظه في Supabase!');
+    alert('تمت إضافة المنتج بنجاح!');
+  }
+
+  function renderAdminProducts() {
+    document.getElementById('admin-products-body').innerHTML = allProducts.map(p => `
+      <tr>
+        <td>${p.image_url ? `<img src="${p.image_url}" class="thumb" />` : '📷'}</td>
+        <td>${p.name}</td>
+        <td>${p.cat}</td>
+        <td><strong>${p.price}$</strong></td>
+        <td>${p.in_stock !== false ? '🟢 متوفر' : '🔴 نفذ'}</td>
+        <td style="display:flex; gap:6px;">
+          <button class="btn btn-warning" onclick="openEditModal(${p.id})">✏️ تعديل / صورة</button>
+          <button class="btn btn-danger" onclick="deleteProduct(${p.id})">حذف</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function openEditModal(id) {
+    const p = allProducts.find(item => item.id === id);
+    if (!p) return;
+    document.getElementById('edit-id').value = p.id;
+    document.getElementById('edit-name').value = p.name;
+    document.getElementById('edit-cat').value = p.cat;
+    document.getElementById('edit-price').value = p.price;
+    document.getElementById('edit-desc').value = p.description || '';
+    document.getElementById('edit-stock').value = p.in_stock !== false ? 'true' : 'false';
+    document.getElementById('edit-file').value = '';
+    document.getElementById('edit-modal').classList.add('open');
+  }
+
+  function closeEditModal() {
+    document.getElementById('edit-modal').classList.remove('open');
+  }
+
+  async function saveEditProduct() {
+    const btn = document.getElementById('btn-save-edit');
+    const id = Number(document.getElementById('edit-id').value);
+    const file = document.getElementById('edit-file').files[0];
+
+    btn.disabled = true; btn.textContent = 'جاري التحديث...';
+
+    const updates = {
+      name: document.getElementById('edit-name').value.trim(),
+      cat: document.getElementById('edit-cat').value,
+      price: Number(document.getElementById('edit-price').value),
+      description: document.getElementById('edit-desc').value.trim(),
+      in_stock: document.getElementById('edit-stock').value === 'true'
+    };
+
+    if (file) {
+      const uploadedUrl = await uploadImageFile(file);
+      if (uploadedUrl) updates.image_url = uploadedUrl;
+    }
+
+    const { error } = await db.from('products').update(updates).eq('id', id);
+    btn.disabled = false; btn.textContent = '💾 حفظ التعديلات';
+
+    if (error) return alert('خطأ في التعديل: ' + error.message);
+
+    closeEditModal();
+    await loadProducts();
+    alert('تم حفظ التعديلات بنجاح!');
   }
 
   async function deleteProduct(id) {
     if (!confirm('هل أنت متأكد من حذف المنتج؟')) return;
     await db.from('products').delete().eq('id', id);
     await loadProducts();
-  }
-
-  function renderAdminProducts() {
-    document.getElementById('admin-products-body').innerHTML = allProducts.map(p => `
-      <tr>
-        <td>${p.name}</td><td>${p.cat}</td><td>${p.price}$</td>
-        <td><button class="btn btn-danger" onclick="deleteProduct(${p.id})">حذف</button></td>
-      </tr>
-    `).join('');
   }
 
   // ====== اشتراكات IPTV و beIN ======
@@ -549,7 +746,7 @@
     if (!customer_name || !customer_phone || !expiry_date) return alert('يرجى تعبئة كافة بيانات الاشتراك');
 
     const { error } = await db.from('subscriptions').insert([{ customer_name, customer_phone, sub_type, expiry_date }]);
-    if (error) return alert('تأكد من تشغيل كود SQL للجداول الجديدة أولاً! ' + error.message);
+    if (error) return alert('خطأ: ' + error.message);
     loadSubs();
   }
 
@@ -558,7 +755,6 @@
     loadSubs();
   }
 
-  // ====== سجل الطلبات ======
   async function loadOrders() {
     const { data } = await db.from('orders').select('*').order('id', { ascending: false });
     document.getElementById('admin-orders-body').innerHTML = (data || []).map(o => `
@@ -572,7 +768,6 @@
     `).join('');
   }
 
-  // ====== لوحة المطور ======
   async function handleSaveDevSettings() {
     const updates = {
       store_name: document.getElementById('d-name').value,
