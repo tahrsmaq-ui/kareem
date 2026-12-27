@@ -106,8 +106,8 @@
       box-shadow: 0 8px 24px rgba(9, 36, 74, 0.28);
     }
     .header-top { display: flex; justify-content: space-between; align-items: center; max-width: 1180px; margin: auto; flex-wrap: wrap; gap: 12px; }
-    .brand h1 { font-size: 1.4rem; font-weight: 900; letter-spacing: -0.3px; }
-    .brand p { font-size: 0.82rem; opacity: 0.85; font-weight: 600; }
+    .brand h1 { font-size: 1.35rem; font-weight: 900; letter-spacing: -0.3px; }
+    .brand p { font-size: 0.8rem; opacity: 0.85; font-weight: 600; }
     .header-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
     .btn {
@@ -269,6 +269,7 @@
 <!-- بوابة الدخول الرئيسية -->
 <div id="welcome-gate">
   <div class="gate-card">
+    <img src="icon-192.png" alt="مركز كريم" style="width:78px; height:78px; border-radius:20px; object-fit:cover; margin-bottom:12px; border:2px solid rgba(255,255,255,0.25); box-shadow:0 8px 20px rgba(0,0,0,0.35);" />
     <h2>مركز كريم للدشات والإلكترونيات</h2>
     <p>اختر طريقة الدخول للمتابعة</p>
 
@@ -292,9 +293,12 @@
 
 <header>
   <div class="header-top">
-    <div class="brand">
-      <h1 id="ui-store-name">مركز كريم للدشات والإلكترونيات</h1>
-      <p id="ui-store-sub">KAREM CENTER - جاري التحميل...</p>
+    <div class="brand" style="display:flex; align-items:center; gap:12px;">
+      <img src="icon-192.png" alt="شعار مركز كريم" style="width:48px; height:48px; border-radius:12px; object-fit:cover; border:2px solid rgba(255,255,255,0.25); box-shadow:0 4px 12px rgba(0,0,0,0.2); flex-shrink:0;" />
+      <div>
+        <h1 id="ui-store-name">مركز كريم للدشات والإلكترونيات</h1>
+        <p id="ui-store-sub">KAREM CENTER - جاري التحميل...</p>
+      </div>
     </div>
     <div class="header-actions">
       <button class="btn btn-light" id="theme-toggle" onclick="toggleTheme()">🌙 داكن</button>
@@ -329,6 +333,7 @@
       <div class="loader">جاري جلب المنتجات من قاعدة البيانات...</div>
     </div>
     <p id="ui-branches" style="text-align:center; margin-top:32px; font-size:0.88rem; color:var(--muted); font-weight:700;"></p>
+    <div id="ui-contact-phones" style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:12px;"></div>
   </section>
 
   <section id="view-admin" class="panel">
@@ -506,6 +511,7 @@
   let currentUser = null;
   let pendingView = null;
   let newOrdersCount = 0;
+  let ordersChannel = null;
 
   let appSettings = {
     store_name: 'مركز كريم للدشات والإلكترونيات',
@@ -575,8 +581,12 @@
   }
 
   function startOrdersRealtime() {
+    if (ordersChannel) {
+      db.removeChannel(ordersChannel);
+      ordersChannel = null;
+    }
     requestNotificationPermission();
-    db.channel('realtime-orders')
+    ordersChannel = db.channel('realtime-orders-' + Date.now())
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'orders' }, (payload) => {
         const order = payload.new;
         if (!currentUser) return;
@@ -651,6 +661,16 @@
       document.getElementById('ui-store-sub').textContent = appSettings.store_sub || '';
       document.getElementById('ui-branches').textContent = appSettings.branches || '';
       document.getElementById('ui-banner').textContent = appSettings.banner_text || 'أهلاً بكم في مركز كريم للدشات والإلكترونيات';
+
+      // عرض أرقام التواصل مع أزرار الاتصال والواتساب
+      const phonesEl = document.getElementById('ui-contact-phones');
+      if (phonesEl) {
+        const phones = [appSettings.phone1, appSettings.phone2].filter(Boolean);
+        phonesEl.innerHTML = phones.map(ph => `
+          <a href="tel:+${ph}" class="btn btn-primary" style="font-size:0.82rem; direction:ltr;">📞 +${ph}</a>
+          <a href="https://wa.me/${ph}" target="_blank" class="btn btn-success" style="font-size:0.82rem;">💬 واتساب</a>
+        `).join('');
+      }
 
       document.getElementById('admin-rate').value = appSettings.exchange_rate || 150;
       document.getElementById('d-name').value = appSettings.store_name || '';
@@ -777,7 +797,11 @@
       return;
     }
     pendingView = view;
-    document.getElementById('login-error').style.display = 'none';
+    const errEl = document.getElementById('login-error');
+    errEl.textContent = '';
+    errEl.style.display = 'none';
+    document.getElementById('login-password').value = '';
+
     if (view === 'dev') {
       document.getElementById('login-hint').textContent = 'تسجيل دخول المطور (Abod-Dev)';
     } else if (view === 'admin') {
@@ -788,10 +812,11 @@
     document.getElementById('login-modal').classList.add('open');
   }
 
-  function closeLoginModal() {
+  function closeLoginModal(returnToGate = true) {
     document.getElementById('login-modal').classList.remove('open');
-    // إذا المستخدم مو مسجل دخول وضغط إلغاء، يرجعه لبوابة الدخول الرئيسية
-    if (!currentUser) {
+    document.getElementById('login-error').style.display = 'none';
+    document.getElementById('login-password').value = '';
+    if (returnToGate && !currentUser) {
       document.getElementById('welcome-gate').classList.remove('hidden');
     }
     pendingView = null;
@@ -803,40 +828,70 @@
     const errEl = document.getElementById('login-error');
     const btn = document.getElementById('btn-login-submit');
 
+    errEl.textContent = '';
+    errEl.style.display = 'none';
+
     if (!email || !password) {
       errEl.textContent = 'يرجى إدخال البريد الإلكتروني وكلمة المرور';
       errEl.style.display = 'block';
       return;
     }
 
-    btn.disabled = true; btn.textContent = 'جاري التحقق...';
-    const { data, error } = await db.auth.signInWithPassword({ email, password });
-    btn.disabled = false; btn.textContent = 'دخول';
+    btn.disabled = true;
+    btn.textContent = 'جاري التحقق...';
 
-    if (error) {
-      errEl.textContent = 'بيانات الدخول غير صحيحة';
+    try {
+      const { data, error } = await db.auth.signInWithPassword({ email, password });
+
+      if (error || !data || !data.user) {
+        currentUser = null;
+        updateAuthUI();
+        errEl.textContent = 'كلمة السر غلط أو البريد الإلكتروني غير صحيح';
+        errEl.style.display = 'block';
+        return;
+      }
+
+      currentUser = data.user;
+      updateAuthUI();
+      startOrdersRealtime();
+
+      const target = pendingView || 'store';
+      closeLoginModal(false);
+      hideGate();
+
+      if (target === 'dev' && currentUser.email.toLowerCase() !== DEV_EMAIL.toLowerCase()) {
+        alert('⛔ تم تسجيل دخولك، لكن لوحة المطور خاصة بـ Abod-Dev فقط.');
+        switchView('admin');
+        return;
+      }
+      switchView(target);
+    } catch (e) {
+      currentUser = null;
+      updateAuthUI();
+      errEl.textContent = 'حدث خطأ أثناء الاتصال بالخادم، حاول مرة أخرى.';
       errEl.style.display = 'block';
-      return;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'دخول';
     }
-
-    currentUser = data.user;
-    updateAuthUI();
-    startOrdersRealtime();
-    const target = pendingView || 'store';
-    closeLoginModal();
-
-    if (target === 'dev' && currentUser.email.toLowerCase() !== DEV_EMAIL.toLowerCase()) {
-      alert('⛔ تم تسجيل دخولك، لكن لوحة المطور خاصة بـ Abod-Dev فقط.');
-      switchView('admin');
-      return;
-    }
-    switchView(target);
   }
 
   async function handleLogout() {
-    await db.auth.signOut();
+    try {
+      if (ordersChannel) {
+        db.removeChannel(ordersChannel);
+        ordersChannel = null;
+      }
+      await db.auth.signOut();
+    } catch (e) {}
     currentUser = null;
+    pendingView = null;
+    newOrdersCount = 0;
+    document.getElementById('login-email').value = '';
+    document.getElementById('login-password').value = '';
+    document.getElementById('login-error').style.display = 'none';
     updateAuthUI();
+    switchView('store');
     document.getElementById('welcome-gate').classList.remove('hidden');
   }
 
